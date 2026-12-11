@@ -1,0 +1,8 @@
+number = 7
+slug = "model-50k"
+status = "pending"
+description = """Saga 1 step 7: model-50k, the saga's close (docs/plan.md, W6, W10, "Done when..."""
+role = "production"
+context_files = []
+created_at = "2026-12-11T10:17:11"
+commits = []

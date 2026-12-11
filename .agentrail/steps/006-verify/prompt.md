@@ -1,0 +1,4 @@
+Saga 1 step 6: verify (docs/paper.md, Stage 4; plan W7, W8). libs/Verify (alias ve:), test-first: per-example gains of the edited over the original model on validation, their mean, z = mean / (SE + eps), the retention change, and the decision with its reason, the original returned when any check fails.
+Edge cases pinned: no variance in the gains; an empty set; z_min at both ends of the paper's range; a model that outputs a non-finite number.
+Experiment 02 (experiments/02-keep-or-roll-back): good edits, harmful edits and edits that do nothing, through the gate; how often each is kept as the validation set shrinks; the optimism from choosing the best of several candidates on the same validation set, against test.
+Done when detect, O1 and verify run as one program on a damaged small model, and an undamaged one comes back identical.

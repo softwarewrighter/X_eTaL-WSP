@@ -1,0 +1,5 @@
+Saga 1 step 3: model (docs/plan.md, W6 to W9). libs/Model (alias mo:), test-first.
+- An MLP as a value: its weight matrices and biases in X_eTaL-ML's NN layout (`x nn:d_ense wb`, bias the last row; note the paper writes W x with columns: state the transposition once, in the library's docs, and which axis is a "row" for eta and tau_r).
+- forward: the output, and every layer's input (what Stage 1, O3 and O4 need), with the FPE it cost; accuracy and per-example loss (Stage 4 needs the pairs); text save and load that round-trips exactly.
+- A small model of about 2K parameters and its task: pick a dataset that a linear model does not solve (a generated one, or X_eTaL-ML's cnn-digits data if its size and license allow), four disjoint splits (W7) from a seed. Train it once, offline, with X_eTaL-ML's Optim, checking the gradient by finite differences; commit weights, program, seed and log.
+Done when the saved model loads, gives its recorded test accuracy exactly, and runs in the gate in under a few seconds.

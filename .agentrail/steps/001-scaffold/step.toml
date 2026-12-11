@@ -1,0 +1,8 @@
+number = 1
+slug = "scaffold"
+status = "pending"
+description = "Saga 1 step 1: scaffold (docs/plan.md, decisions W1 to W4, Layout). Make this..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T10:17:11"
+commits = []

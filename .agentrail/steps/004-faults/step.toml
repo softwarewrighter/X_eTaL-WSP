@@ -1,0 +1,8 @@
+number = 4
+slug = "faults"
+status = "pending"
+description = "Saga 1 step 4: faults (docs/plan.md, Traps). libs/Faults (alias fa:), test-fi..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T10:17:11"
+commits = []

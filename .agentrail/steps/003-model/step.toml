@@ -1,0 +1,8 @@
+number = 3
+slug = "model"
+status = "pending"
+description = "Saga 1 step 3: model (docs/plan.md, W6 to W9). libs/Model (alias mo:), test-f..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T10:17:11"
+commits = []

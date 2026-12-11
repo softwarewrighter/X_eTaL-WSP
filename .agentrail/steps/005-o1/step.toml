@@ -1,0 +1,8 @@
+number = 5
+slug = "o1"
+status = "pending"
+description = "Saga 1 step 5: o1 (docs/paper.md; plan W4). libs/Edit (alias ed:), test-first..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T10:17:11"
+commits = []
