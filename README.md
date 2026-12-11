@@ -1,0 +1,102 @@
+# X_eTaL-WSP
+
+Weight-space programming in
+[X_eTaL](https://github.com/softwarewrighter/X_eTaL), the eXperimental
+Extensible Typed Array Language: repairing and adapting a trained
+neural network by computing its new weights directly, with no
+backpropagation and no language model doing the editing.
+
+## Introduction
+
+Fine-tuning changes a network by many small steps downhill.
+*Forward Weight-Space Programming* (FWSP) asks for less: run the
+network forward on a few examples, look at its weights and what flows
+between its layers, and solve for the change in one step of linear
+algebra. Then check the result on examples it has not seen, and put
+the old weights back if it is no better.
+
+The method is from Lin Yao, "Do We Really Need an LLM for Weight-Space
+Programming? A Unified Forward-Only Optimization Framework and Its
+Capability Boundaries"
+([arXiv 2611.34612](https://arxiv.org/abs/2611.34612)). This
+repository is an independent implementation from the paper's text
+(version 4). It is a natural subject for an array language: every step
+is a product, a projection, a reduction or a solve over whole
+matrices.
+
+## Summary
+
+The paper's four stages:
+
+| Stage | Question | How |
+| ----- | -------- | --- |
+| 1. Probe | where is the problem? | statistics of the weights and activations |
+| 2. Protect (optional) | which direction is safe to change? | a subspace kept away from what must not change |
+| 3. Compile | what should the weights be? | one of the four operators below |
+| 4. Verify (optional) | keep the edit? | gain and retention on held-out examples; else roll back |
+
+and its four operators:
+
+| Operator | What it does | For |
+| -------- | ------------ | --- |
+| O1 | clips outlying weights and scales down outlying rows | damaged weights |
+| O2 | removes, or adds, a direction | backdoors, unwanted behavior |
+| O3 | matches means and variances | inputs that have shifted |
+| O4 | solves a ridge regression | new examples, new classes, merging models |
+
+The goal is one program that finds an unknown fault in a network,
+repairs it, verifies the repair, and leaves a healthy network alone;
+and an honest map of where that fails. The networks are small (2
+thousand to 50 thousand weights) and run on an ordinary CPU, so
+results here test the paper's mathematics and repeat its questions at
+small scale; they do not reproduce its results on large models.
+
+The operators, the experiments and the checks are written in X_eTaL.
+How this fits with the repositories it builds on:
+
+| Repository | What |
+| ---------- | ---- |
+| [X_eTaL](https://github.com/softwarewrighter/X_eTaL) | the language |
+| [X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries) | matrices, statistics, random numbers, tests |
+| [X_eTaL-ML](https://github.com/softwarewrighter/X_eTaL-ML) | neural networks and their training |
+| [X_eTaL-fine-tuning](https://github.com/softwarewrighter/X_eTaL-fine-tuning) | lessons in adapting a trained network |
+| **X_eTaL-WSP** (this repository) | diagnosing, repairing and verifying a network's weights |
+
+## Status
+
+**Planned; no code yet.** The plan is [`docs/plan.md`](docs/plan.md);
+the first part is being started:
+
+| Part | What | State |
+| ---- | ---- | ----- |
+| repair | find, fix and verify damaged weights (O1 and stage 4) | next |
+| operators | O2, O3, O4, continual learning, merging | planned |
+| compiler | choosing the operator automatically, tested blind | planned |
+| boundaries | where it fails, and whether that shows beforehand | planned |
+| pages | live demos in the browser | planned |
+| control | stopping a runaway loop in a small sequence model | planned |
+
+## Build
+
+There is nothing in this repository to build yet. What it will run on
+is X_eTaL, which needs git and [Rust](https://rustup.rs/):
+
+```bash
+git clone https://github.com/softwarewrighter/X_eTaL.git
+(cd X_eTaL/components/cli && cargo build --release -p xetal-cli)
+X_eTaL/target/release/xetal eval -e "'+ r_/ 1 2 3"    # 6
+```
+
+## Links
+
+- Blog: [Software Wrighter Lab](https://software-wrighter-lab.github.io/)
+- Discord: [Join the community](https://discord.com/invite/Ctzk5uHggZ)
+- YouTube: [Software Wrighter](https://www.youtube.com/@SoftwareWrighter)
+
+## Copyright
+
+Copyright (c) 2026 Michael A Wright
+
+## License
+
+MIT. See [`LICENSE`](LICENSE) and [`COPYRIGHT`](COPYRIGHT).
