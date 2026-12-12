@@ -109,3 +109,7 @@ check-spelling:
 check-changes:
     scripts/check-changes.sh --self-test
     scripts/check-changes.sh
+
+# The paper (arXiv 2611.34612v4) and its text into work/paper/ (not committed)
+paper:
+    @scripts/paper.sh

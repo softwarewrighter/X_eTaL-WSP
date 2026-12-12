@@ -297,7 +297,8 @@ Read before working:
 
 - `docs/plan.md` -- the paper in brief, decisions W1 to W10, the sagas
 - `docs/paper.md` -- the specification: every equation and constant,
-  every gap and our choice (once written, Saga 1 step 2)
+  every gap and our choice (G1, G2, ...); `just paper` fetches the
+  paper itself into `work/paper/` (never committed)
 - `docs/asks.md` -- what we need from the repositories we build on
 - `docs/research.pdf` -- the design conversation this started from
   (archival, NOT normative; it had read v1 of the paper)
