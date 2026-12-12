@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+## __NAME__: the basics. Run with "just run-lib __NAME__ basics".
+"__ALIAS__" u_se< "__NAME__"
+"k:" u_se< "Check"
+3 k:i_s __ALIAS__i_dentity 3

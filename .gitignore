@@ -1,0 +1,28 @@
+# the toolchain: X_eTaL-ML, X_eTaL and X_eTaL-libraries cloned at the pin
+# (scripts/toolchain.sh; XETAL_ML_COMMIT is tracked), the build, the
+# binary's symlink, local scratch
+/work/
+/target/
+/bin/
+/tmp/
+
+# reg-rs: .rgt + .out/.err baselines are committed; .tdb* files are caches
+*.tdb*
+
+# agentrail raw session transcripts (large, local only)
+.agentrail/sessions/*.jsonl
+.agentrail-archive/*/sessions/*.jsonl
+
+# Claude Code local state
+.claude/*
+!.claude/commands/
+
+# the built site: published as the gh-pages branch, never tracked on main
+/pages/
+
+# editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store

@@ -64,12 +64,12 @@ How this fits with the repositories it builds on:
 
 ## Status
 
-**Planned; no code yet.** The plan is [`docs/plan.md`](docs/plan.md);
-the first part is being started:
+**Planned; the tooling is in place, no operators yet.** The plan is
+[`docs/plan.md`](docs/plan.md); the first part is under way:
 
 | Part | What | State |
 | ---- | ---- | ----- |
-| repair | find, fix and verify damaged weights (O1 and stage 4) | next |
+| repair | find, fix and verify damaged weights (O1 and stage 4) | under way |
 | operators | O2, O3, O4, continual learning, merging | planned |
 | compiler | choosing the operator automatically, tested blind | planned |
 | boundaries | where it fails, and whether that shows beforehand | planned |
@@ -78,14 +78,22 @@ the first part is being started:
 
 ## Build
 
-There is nothing in this repository to build yet. What it will run on
-is X_eTaL, which needs git and [Rust](https://rustup.rs/):
+Requirements: git, [Rust](https://rustup.rs/),
+[`just`](https://github.com/casey/just), and for the tests
+[`reg-rs`](https://github.com/softwarewrighter/reg-rs) and
+`sw-markdown-checker`. Everything else is fetched at a pinned commit:
+X_eTaL-ML at the commit in `XETAL_ML_COMMIT`, and the X_eTaL and
+X_eTaL-libraries commits it pins, into `work/` (from the sibling
+checkouts next to this one when there are any, else from GitHub).
 
 ```bash
-git clone https://github.com/softwarewrighter/X_eTaL.git
-(cd X_eTaL/components/cli && cargo build --release -p xetal-cli)
-X_eTaL/target/release/xetal eval -e "'+ r_/ 1 2 3"    # 6
+just                      # list the recipes
+just xetal                # fetch the pinned repositories and build xetal (bin/xetal)
+just eval "'+ r_/ 1 2 3"  # 6: an expression, every library on the search path
+just gate                 # every check
 ```
+
+The scripts are bash and work on macOS and Linux.
 
 ## Links
 

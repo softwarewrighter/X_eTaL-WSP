@@ -1,0 +1,5 @@
+#!/usr/bin/env xetal
+## __NUM__ __TITLE__: __SUMMARY__
+## Run with "just run-exp __NUM__".
+
+"Experiment __NUM__: __TITLE__"

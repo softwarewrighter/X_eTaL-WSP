@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The pinned xetal with every library on XETAL_PATH (scripts/libpath.sh,
+# relative to the current directory). "xt run FILE" adds --seed 1
+# --ascii, as the tests run; any other command passes through.
+#   scripts/xt run prog.xtl
+#   scripts/xt type ../src/Model.xtl
+#   scripts/xt eval -e "'+ r_/ 1 2 3"
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+xetal="$root/target/xetal/release/xetal"
+[ -x "$xetal" ] || xetal="$("$root/scripts/toolchain.sh")"
+XETAL_PATH="$("$root/scripts/libpath.sh")"
+export XETAL_PATH
+if [ "${1:-}" = run ]; then shift; exec "$xetal" run --seed 1 --ascii "$@"; fi
+exec "$xetal" "$@"

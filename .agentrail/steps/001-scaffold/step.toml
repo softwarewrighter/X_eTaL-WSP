@@ -1,6 +1,6 @@
 number = 1
 slug = "scaffold"
-status = "pending"
+status = "in-progress"
 description = "Saga 1 step 1: scaffold (docs/plan.md, decisions W1 to W4, Layout). Make this..."
 role = "production"
 context_files = []
