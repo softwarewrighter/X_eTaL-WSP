@@ -1,8 +1,9 @@
 number = 1
 slug = "scaffold"
-status = "in-progress"
+status = "completed"
 description = "Saga 1 step 1: scaffold (docs/plan.md, decisions W1 to W4, Layout). Make this..."
 role = "production"
 context_files = []
 created_at = "2026-12-11T10:17:11"
-commits = []
+completed_at = "2026-12-11T16:46:59"
+commits = ["ee85ce8ec36613e27d836c84479dd8aaa9a01e21"]
