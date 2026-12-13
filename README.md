@@ -64,8 +64,13 @@ How this fits with the repositories it builds on:
 
 ## Status
 
-**Planned; the tooling is in place, no operators yet.** The plan is
-[`docs/plan.md`](docs/plan.md); the first part is under way:
+**Under way; no operators yet.** The specification is
+[`docs/paper.md`](docs/paper.md), the plan [`docs/plan.md`](docs/plan.md).
+In place: the model as a value with every layer's input and its FPE
+([`libs/Model`](libs/Model/README.md)), generated tasks in four disjoint
+splits ([`libs/Tasks`](libs/Tasks/README.md)), and the small model,
+[`models/mix2k`](models/mix2k/README.md) (1,732 numbers, 94.5% on test
+where a linear model gets 75.6% on validation).
 
 | Part | What | State |
 | ---- | ---- | ----- |

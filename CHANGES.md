@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 `design` a decision recorded, `plan` saga planning and reordering,
 `chore` agentrail bookkeeping (step complete, saga archive).
 
+## 2026-12-12
+
+- 15:58 `feat` libs/Model, libs/Tasks and models/mix2k (Saga 1 step 3). Model: a ReLU network as a value in X_eTaL-ML's NN layout (the paper's transposition stated once), forward with every layer's input and its FPE, per-example loss and correctness, w_ith for edits as values, text save and load that round-trips exactly; its logits match Net's network, and Net's gradient matches finite differences of its losses. Tasks: MINSTD read by position (order-free, integer until the last division), Irwin-Hall noise, the clusters task, four disjoint splits; works around asks L1 (Random's counter API too slow). models/mix2k: 16-32-32-4, 1,732 numbers, trained offline once (600 full-batch Adam steps, 654 s, 3.7M FPE; just train-model): train 1.0, diagnostic 0.961, validation 0.947, test 0.945, against 0.756 validation for a linear model; the gate checks that the committed weights give exactly the recorded accuracy (2.7 s). Baselines blessed after reading them.
+
 ## 2026-12-11
 
 - 16:55 `docs` docs/paper.md, the specification (Saga 1 step 2): v4 pinned, its code repository still not found (searched; none of the similarly named repositories is the paper's); the paper's column convention against X_eTaL-ML's row convention, every formula moved; Algorithm S1 and S2, Eq. 1 to 11, Propositions 1 to 3, the scope statistics; every constant with its place; 15 gaps (G1 to G15) with our choice and the step that settles it (z_min and eps_ret are ranges, eps_ret's unit is ambiguous, rho is infinite after pruning); the results we compare with and why ours are not the same experiment; what the paper says it cannot do; where each part will be implemented. scripts/paper.sh and just paper fetch the PDF and its text into work/paper/ (not committed).

@@ -1,0 +1,34 @@
+#!/usr/bin/env xetal
+## Model: Net's backpropagation against finite differences of
+## mo:l_osses, so training (models/) and the losses Stage 4 compares
+## agree. Run with "just run-lib Model gradient".
+"mo:" u_se< "Model"
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"net:" u_se< "Net"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+m := 3 mo:i_nit 4 5 3
+(X, y) := (2, 4, 3, 6, 0.5) ta:c_lusters (0, 12)
+Y := 3 nn:o_neHot y
+"u:g_rad X Y" net:g_radient< "4 5 relu 3 softmax"
+(g1, g2) := u:g_rad (1 mo:l_ayer m, 2 mo:l_ayer m)
+G := (e_nclose g1) c_at e_nclose g2
+## The mean loss with entry (i, j) of layer k moved by h.
+u:l_oss := { (k, i, j, h) ->
+  W := k mo:l_ayer m
+  n := f_irst -1 t_ake s_hape W
+  e := (s_hape W) r_eshape h * f_loat (r_ange '* r_/ s_hape W) = ((i - 1) * n) + j
+  ('+ r_/ y mo:l_osses ((k, W + e) mo:w_ith m) mo:l_ogits X) / 12.0
+}
+## Backprop against the central difference at the weight p = (k, i, j)
+## (row i: an input, or the bias in the last row; column j: an output).
+u:p_air := { p ->
+  (k, i, j) := (1 s_elect p, 2 s_elect p, 3 s_elect p)
+  fd := ((u:l_oss (k, i, j, 1e-6)) - u:l_oss (k, i, j, -1e-6)) / 2e-6
+  fd c_at j s_elect i s_elect d_isclose k s_elect G
+}
+at := 6 3 r_eshape 1 1 1 1 3 2 1 5 5 2 2 1 2 6 3 2 4 2
+P := m_ix '{ q -> u:p_air q s_elect at } m_ap r_ange 6
+P
+"backprop = finite differences (6 weights, 2 layers, biases included)" k:t_est k:t_rue 1e-6 > 'm_ax r_/ (a_bs (1 s_elect_2 P) - 2 s_elect_2 P) / 1e-8 + a_bs 2 s_elect_2 P

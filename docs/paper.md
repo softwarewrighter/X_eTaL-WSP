@@ -335,7 +335,7 @@ Filled in as steps land.
 
 | Part | Plan step | Code |
 | ---- | --------- | ---- |
-| layer inputs, FPE | Saga 1 model | `libs/Model` |
+| layer inputs, FPE, per-example loss | Saga 1 model (done) | `libs/Model` (`mo:t_race`, `mo:l_osses`); data `libs/Tasks` |
 | faults | Saga 1 faults | `libs/Faults` |
 | Stage 1 static scores, O1 | Saga 1 o1 | `libs/Edit` |
 | Stage 4 | Saga 1 verify | `libs/Verify` |

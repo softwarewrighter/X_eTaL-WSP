@@ -1,0 +1,14 @@
+l:i_nit : Int -> Int -> Box Float
+l:s_izes : Box a -> Int
+l:p_arams : Box a -> Int
+l:l_ayer : Any a => Int -> Box a -> a
+l:w_ith : (Int, a) -> Box a -> Box a
+l:l_ogits : Box Float -> Float -> Float
+l:t_race : Box Float -> Float -> (Box Float, Float, Int)
+l:l_osses : Int -> Float -> Float
+l:c_orrect : Num a => Int -> a -> Float
+l:a_ccuracy : Num a => Int -> a -> Float
+l:t_ext : Box a -> Char
+l:p_arse : Char -> Box Float
+l:s_ave! : Box a -> Char -> Char
+l:l_oad : Char -> Box Float

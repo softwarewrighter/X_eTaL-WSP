@@ -1,6 +1,6 @@
 number = 3
 slug = "model"
-status = "pending"
+status = "in-progress"
 description = "Saga 1 step 3: model (docs/plan.md, W6 to W9). libs/Model (alias mo:), test-f..."
 role = "production"
 context_files = []

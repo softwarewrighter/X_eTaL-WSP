@@ -14,8 +14,7 @@ X_eTaL-ML; L1, ... for X_eTaL-libraries.
 
 | # | Status | Kind | Ask | Needed by | Workaround |
 | - | ------ | ---- | --- | --------- | ---------- |
-
-None yet.
+| L1 | not yet taken | speed | Random: `r:s_amples` (the counter API, order-free) at about 0.2 ms a draw; 4,000 draws take 0.8 s, a task of a quarter of a million draws close to a minute | libs/Tasks (Saga 1 step 3) | Tasks reads MINSTD by position (31 modular products per draw, vectorized): 300,000 uniforms in 2.3 s |
 
 ## Offers
 

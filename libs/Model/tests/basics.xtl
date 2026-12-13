@@ -1,0 +1,45 @@
+#!/usr/bin/env xetal
+## Model: the basics. Run with "just run-lib Model basics".
+"mo:" u_se< "Model"
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"net:" u_se< "Net"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+m := 7 mo:i_nit 5 6 4 3
+"sizes" k:t_est (5 6 4 3) k:i_s mo:s_izes m
+"params" k:t_est (36 + 28 + 15) k:i_s mo:p_arams m
+"layer shape" k:t_est (7 4) k:i_s s_hape 2 mo:l_ayer m
+"biases start at 0" k:t_est k:t_rue '& r_/ 0.0 = -1 t_ake r_avel 2 mo:l_ayer m
+"seeded" k:t_est k:t_rue m m_atch 7 mo:i_nit 5 6 4 3
+"another seed" k:t_est k:t_rue n_ot m m_atch 8 mo:i_nit 5 6 4 3
+(X, y) := (1, 5, 3, 6, 0.4) ta:c_lusters (0, 9)
+z := m mo:l_ogits X
+"logits shape" k:t_est (9 3) k:i_s s_hape z
+w1 := 1 mo:l_ayer m
+w2 := 2 mo:l_ayer m
+w3 := 3 mo:l_ayer m
+u:n_et := "5 6 relu 4 relu 3 softmax" net:n_etwork< "w1 w2 w3"
+"Net's network, same numbers" k:t_est (u:n_et X) k:n_ear nn:s_oftmax z
+(ins, z2, fpe) := m mo:t_race X
+"trace: logits" k:t_est z k:i_s z2
+"trace: an input per layer" k:t_est 3 k:i_s t_ally ins
+"trace: the first is X" k:t_est X k:i_s d_isclose 1 s_elect ins
+"trace: the second" k:t_est (act:r_elu X nn:d_ense w1) k:i_s d_isclose 2 s_elect ins
+"trace: the last layer's input gives the logits" k:t_est z k:i_s (d_isclose 3 s_elect ins) nn:d_ense w3
+"trace: one FPE per example" k:t_est 9 k:i_s fpe
+L := y mo:l_osses z
+"losses: one per example" k:t_est 9 k:i_s t_ally L
+"losses: their mean is NN's cross-entropy" k:t_est ((3 nn:o_neHot y) nn:c_rossEntropy nn:s_oftmax z) k:n_ear ('+ r_/ L) / 9.0
+c := y mo:c_orrect z
+"correct: 1 where the argmax is the label" k:t_est (f_loat y = nn:a_rgmax z) k:i_s c
+"accuracy" k:t_est (y nn:a_ccuracy z) k:i_s y mo:a_ccuracy z
+m2 := (2, 0.0 * w2) mo:w_ith m
+"with: layer 2 replaced" k:t_est (0.0 * w2) k:i_s 2 mo:l_ayer m2
+"with: the others kept" k:t_est k:t_rue (w1 m_atch 1 mo:l_ayer m2) & w3 m_atch 3 mo:l_ayer m2
+"with: the original unchanged" k:t_est w2 k:i_s 2 mo:l_ayer m
+"text round-trips exactly" k:t_est k:t_rue m m_atch mo:p_arse mo:t_ext m
+tx := mo:t_ext m
+"text first line" k:t_est "mlp 5 6 4 3" k:i_s d_isclose f_irst (tx != []U_CHAR 10) p_artition tx
+_ := m mo:s_ave! "roundtrip.tmp"
+"save, load" k:t_est k:t_rue m m_atch mo:l_oad "roundtrip.tmp"

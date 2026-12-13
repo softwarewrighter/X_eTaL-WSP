@@ -1,0 +1,14 @@
+#!/usr/bin/env xetal
+## The mix2k task: its splits, how many of each class, and the first
+## examples. Run with "just demo-lib Tasks mix2k".
+"ta:" u_se< "Tasks"
+t := ta:m_ix2k @
+t
+ta:s_izes @
+# Examples per class (1 to 4) in each split: rows train, diagnostic,
+# validation, test.
+m_ix '{ i -> (_, y) := t ta:s_plit i; '+ r_/ y '= t_able r_ange 4 } m_ap r_ange 4
+# The first three training examples and their labels.
+(X, y) := t ta:c_lusters (0, 3)
+4 t_ake_2 X
+y

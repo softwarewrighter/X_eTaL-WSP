@@ -113,3 +113,7 @@ check-changes:
 # The paper (arXiv 2611.34612v4) and its text into work/paper/ (not committed)
 paper:
     @scripts/paper.sh
+
+# Train a model offline (models/NAME/train.xtl), recording rec/train.log
+train-model name:
+    @scripts/train-model.sh "$1"

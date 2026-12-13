@@ -1,0 +1,17 @@
+ok: minstd
+ok: minstd at 1
+ok: by index, any order
+ok: uniform in (0, 1)
+ok: uniform mean
+ok: gauss mean
+ok: gauss variance
+ok: gauss bounded
+ok: shape
+ok: labels
+ok: a window is the same examples
+ok: its labels
+ok: sizes
+ok: diagnostic split
+ok: diag is its window
+ok: splits disjoint
+ok: mix2k

@@ -1,0 +1,161 @@
+## Model: a ReLU network as a value: forward with every layer's input, the FPE it cost, loss, accuracy, text save and load
+## Import it with an alias of your choice: "mo:" u_se< "Model".
+## The reference is libs/Model/docs/README.md.
+## Names with l: are exported; the others are private to this file.
+##
+## A model is a vector of boxed layers, each in X_eTaL-ML's NN layout:
+## from i inputs to o outputs an (i + 1) by o matrix, the bias its last
+## row, applied as `x nn:d_ense wb` to a batch x of one example per
+## row. ReLU follows every layer but the last, which gives the logits
+## (softmax is in the loss). The paper (arXiv 2611.34612 v4) writes a
+## layer W x with one example per column, so its W is our weights
+## (all rows but the bias) transposed: the paper's row i, output unit
+## i's incoming weights, is our column i (docs/paper.md, Conventions).
+## Edits are values too: w_ith gives a new model, the old one is kept.
+
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"in:" u_se< "Init"
+
+### Making one
+
+## `seed mo:i_nit sizes`: a network through the given widths (inputs
+## first, classes last): He initialization (Init) for each ReLU layer,
+## Xavier for the last, layer k drawn as (seed, k); biases 0.
+## >> "mo:" u_se< "Model"
+## >> mo:s_izes 1 mo:i_nit 16 32 32 4
+## 16 32 32 4
+l:i_nit := { seed sizes ->
+  L := (t_ally sizes) - 1
+  '{ k ->
+    io := (k s_elect sizes, (k + 1) s_elect sizes)
+    k < L ? e_nclose (seed, k) in:h_e io
+    e_nclose (seed, k) in:x_avier io
+  } e_ach r_ange L
+}
+
+## `mo:s_izes m`: the widths, inputs first, classes last.
+## >> "mo:" u_se< "Model"
+## >> mo:s_izes 1 mo:i_nit 5 3 2
+## 5 3 2
+l:s_izes := { m -> ((f_irst s_hape d_isclose f_irst m) - 1) c_at '{ b -> f_irst -1 t_ake s_hape d_isclose b } e_ach m }
+
+## `mo:p_arams m`: how many numbers the model has, biases included.
+## >> "mo:" u_se< "Model"
+## >> mo:p_arams 1 mo:i_nit 16 32 32 4
+## 1732
+l:p_arams := { m -> '+ r_/ '{ b -> '* r_/ s_hape d_isclose b } e_ach m }
+
+## `k mo:l_ayer m`: layer k (from 1), its bias the last row.
+## >> "mo:" u_se< "Model"
+## >> s_hape 2 mo:l_ayer 1 mo:i_nit 5 3 2
+## 4 2
+l:l_ayer := { k m -> d_isclose k s_elect m }
+
+## `(k, wb) mo:w_ith m`: the model with layer k replaced by wb (of the
+## same shape, else an error naming the layer), m itself unchanged.
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 5 3 2
+## >> 0.0 = '+ r_/ r_avel 2 mo:l_ayer (2, 0.0 * 2 mo:l_ayer m) mo:w_ith m
+## 1
+l:w_ith := { (k, wb) m ->
+  n_ot (s_hape wb) m_atch s_hape k l:l_ayer m ? "shape" []S_IGNAL "w_ith: layer " c_at (f_ormat k) c_at " is " c_at (f_ormat s_hape k l:l_ayer m) c_at ", not " c_at f_ormat s_hape wb
+  ((k - 1) t_ake m) c_at (e_nclose wb) c_at k d_rop m
+}
+
+### Forward
+
+## `m mo:l_ogits x`: the last layer's outputs for the batch x, one row
+## per example (before softmax).
+## >> "mo:" u_se< "Model"
+## >> s_hape (1 mo:i_nit 5 3 2) mo:l_ogits 4 5 r_eshape 0.5
+## 4 2
+l:l_ogits := { m x ->
+  (_, z, _) := m l:t_race x
+  z
+}
+
+## `m mo:t_race x`: the forward pass with what the stages read: every
+## layer's input (a vector of boxes, x first; the paper's X for Stage
+## 1, O3 and O4), the logits, and its cost in forward-pass equivalents
+## (one per example, paper section 4.1).
+## >> "mo:" u_se< "Model"
+## >> (ins, z, fpe) := (1 mo:i_nit 5 3 2) mo:t_race 4 5 r_eshape 0.5
+## >> (s_hape d_isclose 2 s_elect ins) c_at fpe
+## 4 3 4
+l:t_race := { m x ->
+  L := t_ally m
+  (_, h, ins) := (L - 1) '{ (k, h, ins) ->
+    a := act:r_elu h nn:d_ense d_isclose k s_elect m
+    (k + 1, a, ins c_at e_nclose a)
+  } p_ower (1, x, 1 r_eshape e_nclose x)
+  (ins, h nn:d_ense d_isclose L s_elect m, t_ally x)
+}
+
+### Loss and accuracy, per example
+
+## `y mo:l_osses z`: each example's cross-entropy, -log softmax(z) at
+## its label y (1 to the number of classes), computed stably.
+## >> "mo:" u_se< "Model"
+## >> 2 1 mo:l_osses 2 2 r_eshape 0.0 0.0 1.0 1.0
+## 0.6931471805599453 0.6931471805599453
+l:l_osses := { y z ->
+  P := nn:l_ogSoftmax z
+  n_eg '+ r_/_2 P * (f_irst -1 t_ake s_hape z) nn:o_neHot y
+}
+
+## `y mo:c_orrect z`: 1.0 where an example's largest logit is its label
+## (the first, on a tie), else 0.0.
+## >> "mo:" u_se< "Model"
+## >> 2 1 mo:c_orrect 2 2 r_eshape 0.0 1.0 0.0 1.0
+## 1.0 0.0
+l:c_orrect := { y z -> f_loat y = nn:a_rgmax z }
+
+## `y mo:a_ccuracy z`: the fraction of examples correct.
+## >> "mo:" u_se< "Model"
+## >> 2 1 mo:a_ccuracy 2 2 r_eshape 0.0 1.0 0.0 1.0
+## 0.5
+l:a_ccuracy := { y z -> ('+ r_/ y l:c_orrect z) / f_loat t_ally y }
+
+### Text
+
+## `mo:t_ext m`: the model as text: a line "mlp" and the widths, then
+## a line per layer, its numbers row by row, each written so that it
+## reads back as the same Float.
+## >> "mo:" u_se< "Model"
+## >> t := mo:t_ext 1 mo:i_nit 3 2
+## >> d_isclose f_irst (t != []U_CHAR 10) p_artition t
+## mlp 3 2
+l:t_ext := { m ->
+  nl := []U_CHAR 10
+  head := "mlp " c_at f_ormat l:s_izes m
+  head c_at e_nlist '{ b -> nl c_at f_ormat r_avel d_isclose b } m_ap m
+}
+
+## `mo:p_arse t`: the model in t_ext's form; an error if the numbers
+## do not fill the widths.
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 4 3 2
+## >> m m_atch mo:p_arse mo:t_ext m
+## 1
+l:p_arse := { t ->
+  nl := []U_CHAR 10
+  lines := (t != nl) p_artition t
+  s := f_loor n_umbers 4 d_rop d_isclose f_irst lines
+  n_ot (t_ally lines) = t_ally s ? "shape" []S_IGNAL "p_arse: " c_at (f_ormat (t_ally lines) - 1) c_at " layers for widths " c_at f_ormat s
+  '{ k ->
+    io := (1 + k s_elect s) c_at (k + 1) s_elect s
+    v := n_umbers d_isclose (k + 1) s_elect lines
+    n_ot (t_ally v) = '* r_/ io ? "shape" []S_IGNAL "p_arse: layer " c_at (f_ormat k) c_at " has " c_at (f_ormat t_ally v) c_at " numbers, not " c_at f_ormat '* r_/ io
+    e_nclose io r_eshape v
+  } e_ach r_ange (t_ally s) - 1
+}
+
+## `m mo:s_ave! path`: the model's text written to the file; gives the path.
+l:s_ave! := { m path ->
+  _ := (l:t_ext m) []N_PUT path
+  path
+}
+
+## `mo:l_oad path`: the model a file holds (s_ave!'s form).
+l:l_oad := { path -> l:p_arse []N_GET path }

@@ -141,7 +141,8 @@ conditions are separate processes. No native kernels are assumed.
 ## Layout
 
 ```
-libs/          Model Faults Verify Edit Subspace Compile Scope
+libs/          Tasks Model Faults Verify Edit Subspace Compile Scope
+models/        NAME/: train.xtl, the weights, rec/ (the recorded run); offline
 experiments/   NN-slug/: X_eTaL programs, reg/ baselines, rec/ recorded runs, README
 docs/          plan.md paper.md asks.md report.md research.pdf
 scripts/       bash, adapted from X_eTaL-RSI without its Python
@@ -164,7 +165,7 @@ it (O1), verify on held-out data, and leave a healthy network alone.
 | - | ---- | -------- |
 | 1 | scaffold | this repository's own CLAUDE.md, pins, scripts, justfile, gate, templates, README |
 | 2 | paper | `docs/paper.md`: v4's equations, constants, gaps and our choices, mapped to code |
-| 3 | model | `libs/Model`: an MLP as data, forward with every layer's input, FPE; the small model and its data |
+| 3 | model | `libs/Model`: an MLP as data, forward with every layer's input, FPE; the small model and its data (`libs/Tasks`, `models/mix2k`) |
 | 4 | faults | `libs/Faults`: seeded, labeled damage, including none |
 | 5 | o1 | `libs/Edit` (Stage 1's static scores, O1), experiment 01: find and repair; false positives |
 | 6 | verify | `libs/Verify` (Stage 4), experiment 02: what the gate catches and what it costs |

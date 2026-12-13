@@ -1,0 +1,18 @@
+# models/mix2k/train.xtl, --seed 1
+# X_eTaL-ML 532b7ef, X_eTaL d1ba8a2, X_eTaL-libraries c7e812e
+# Darwin arm64, 2026-12-12T16:51:54Z
+task: 16 inputs, 4 classes, 16 centers, noise 0.5, seed 1; splits 2048 256 512 1024
+model: 16 32 32 4, 1732 numbers, init seed 1 (He, Xavier last)
+gradient check, 9 weights (biases included): largest relative difference 0.00000011531600699750689
+gradient check: ok
+linear (softmax regression, 300 steps at 0.5): train 0.77392578125 validation 0.755859375
+step 100: loss 0.018826368717301353, train 0.99755859375, validation 0.94921875
+step 200: loss 0.0029114456360062697, train 1.0, validation 0.94921875
+step 300: loss 0.001088743242424823, train 1.0, validation 0.94921875
+step 400: loss 0.0005722540670575644, train 1.0, validation 0.947265625
+step 500: loss 0.00035289663340231373, train 1.0, validation 0.947265625
+step 600: loss 0.0002389935315341198, train 1.0, validation 0.947265625
+training cost: 3686400 FPE (600 full-batch steps of 2048, a forward 1 and a backward 2 each)
+accuracy: train diagnostic validation test 1.0 0.9609375 0.947265625 0.9453125
+done
+# 654 s

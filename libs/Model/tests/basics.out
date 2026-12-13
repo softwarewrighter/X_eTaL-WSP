@@ -1,0 +1,24 @@
+ok: sizes
+ok: params
+ok: layer shape
+ok: biases start at 0
+ok: seeded
+ok: another seed
+ok: logits shape
+ok: Net's network, same numbers
+ok: trace: logits
+ok: trace: an input per layer
+ok: trace: the first is X
+ok: trace: the second
+ok: trace: the last layer's input gives the logits
+ok: trace: one FPE per example
+ok: losses: one per example
+ok: losses: their mean is NN's cross-entropy
+ok: correct: 1 where the argmax is the label
+ok: accuracy
+ok: with: layer 2 replaced
+ok: with: the others kept
+ok: with: the original unchanged
+ok: text round-trips exactly
+ok: text first line
+ok: save, load

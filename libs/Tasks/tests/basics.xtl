@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+## Tasks: the generator and the clusters task. Run with "just run-lib Tasks basics".
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+# MINSTD (Park and Miller's 1993 multiplier): from state 1, the
+# 10,000th value is 399268537 (their published check).
+"minstd" k:t_est 399268537 k:i_s ta:l_ehmer (1, 10000)
+"minstd at 1" k:t_est 48271 k:i_s ta:l_ehmer (1, 1)
+"by index, any order" k:t_est (ta:l_ehmer (5, 3 1 2)) k:i_s 3 1 2 s_elect ta:l_ehmer (5, 1 2 3)
+u := 1 ta:u_niform r_ange 20000
+"uniform in (0, 1)" k:t_est k:t_rue ('&r_/ u > 0.0) & '& r_/ u < 1.0
+"uniform mean" k:t_est k:t_rue 0.01 > a_bs 0.5 - ('+ r_/ u) / 20000.0
+z := 1 ta:g_auss r_ange 20000
+"gauss mean" k:t_est k:t_rue 0.03 > a_bs ('+ r_/ z) / 20000.0
+"gauss variance" k:t_est k:t_rue 0.03 > a_bs 1.0 - ('+ r_/ z * z) / 20000.0
+"gauss bounded" k:t_est k:t_rue '& r_/ (a_bs z) <= 2.0 * 3.0 ^ 0.5
+t := (1, 6, 3, 9, 0.1)
+(X, y) := t ta:c_lusters (0, 50)
+"shape" k:t_est (50 6) k:i_s s_hape X
+"labels" k:t_est k:t_rue '& r_/ (y >= 1) & y <= 3
+(X2, y2) := t ta:c_lusters (10, 5)
+"a window is the same examples" k:t_est ((10 + r_ange 5) s_elect X) k:i_s X2
+"its labels" k:t_est ((10 + r_ange 5) s_elect y) k:i_s y2
+"sizes" k:t_est (2048 256 512 1024) k:i_s ta:s_izes @
+(Xd, yd) := t ta:s_plit 2
+"diagnostic split" k:t_est (2048 + r_ange 256) k:i_s ta:i_ndices 2
+"diag is its window" k:t_est k:t_rue (t ta:c_lusters (2048, 256)) m_atch (Xd, yd)
+all := (ta:i_ndices 1) c_at (ta:i_ndices 2) c_at (ta:i_ndices 3) c_at ta:i_ndices 4
+"splits disjoint" k:t_est (t_ally all) k:i_s t_ally u_nique all
+"mix2k" k:t_est k:t_rue (1, 16, 4, 16, 0.5) m_atch ta:m_ix2k @

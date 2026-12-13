@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+## The small model as committed (models/mix2k): it loads, and gives on
+## every split exactly the accuracy its training recorded
+## (models/mix2k/rec/result.txt). Run with "just run-lib Model mix2k".
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+r := []N_GET "../../../models/mix2k/rec/result.txt"
+recorded := n_umbers (t_ally "train diagnostic validation test ") d_rop r
+"loads" k:t_est (16 32 32 4) k:i_s mo:s_izes m
+"1,732 numbers" k:t_est 1732 k:i_s mo:p_arams m
+t := ta:m_ix2k @
+u:a_cc := { i ->
+  (X, y) := t ta:s_plit i
+  y mo:a_ccuracy m mo:l_ogits X
+}
+got := 'u:a_cc e_ach r_ange 4
+"accuracy as recorded: train, diagnostic, validation, test" k:t_est recorded k:i_s got
+got

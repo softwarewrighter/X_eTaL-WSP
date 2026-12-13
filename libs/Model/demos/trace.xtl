@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+## What a forward pass gives the stages: the small model (models/mix2k)
+## on the diagnostic split, every layer's input with its shape, the
+## FPE spent, and the accuracy and mean loss. Run with
+## "just demo-lib Model trace".
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(X, y) := (ta:m_ix2k @) ta:s_plit 2
+(ins, z, fpe) := m mo:t_race X
+# The widths, and how many numbers.
+mo:s_izes m
+mo:p_arams m
+# Each layer's input: its shape (examples by width).
+m_ix '{ b -> s_hape d_isclose b } m_ap ins
+# The FPE this pass cost (one per example).
+fpe
+# Accuracy and mean loss on the 256 diagnostic examples.
+y mo:a_ccuracy z
+('+ r_/ y mo:l_osses z) / f_loat t_ally y
+# The share of ReLU units that are off, per hidden layer.
+'{ b -> ('+ r_/ r_avel f_loat 0.0 = d_isclose b) / f_loat '* r_/ s_hape d_isclose b } e_ach 1 d_rop ins

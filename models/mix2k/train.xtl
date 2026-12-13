@@ -1,0 +1,80 @@
+#!/usr/bin/env xetal
+## The small model, mix2k: a 16-32-32-4 ReLU network (1,732 numbers)
+## trained on the Tasks library's mix2k task (16 inputs, 4 classes,
+## each class 4 Gaussian clusters, so no straight line separates
+## them). Offline: "just train-model mix2k" runs it, under --seed 1,
+## and records its output in rec/train.log; it writes mix2k.txt (the
+## weights, Model's text) and rec/result.txt (what the gate checks).
+## Full-batch Adam (Net's t_rain<, X_eTaL-ML's Optim) on the 2,048
+## training examples, 600 steps at rate 0.01; nothing else is read
+## until the end. Before training, Net's gradient is checked against
+## finite differences; a linear model (Learn's softmax regression) is
+## trained on the same data as the baseline the network must beat.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"ml:" u_se< "Learn"
+"ta:" u_se< "Tasks"
+"mo:" u_se< "Model"
+t := ta:m_ix2k @
+(X, y) := t ta:s_plit 1
+(Xd, yd) := t ta:s_plit 2
+(Xv, yv) := t ta:s_plit 3
+(Xt, yt) := t ta:s_plit 4
+Y := 4 nn:o_neHot y
+lr := 0.01
+steps := 600
+m0 := 1 mo:i_nit 16 32 32 4
+w1 := 1 mo:l_ayer m0
+w2 := 2 mo:l_ayer m0
+w3 := 3 mo:l_ayer m0
+_ := p_rint! "task: 16 inputs, 4 classes, 16 centers, noise 0.5, seed 1; splits " c_at f_ormat ta:s_izes @
+_ := p_rint! "model: 16 32 32 4, " c_at (f_ormat mo:p_arams m0) c_at " numbers, init seed 1 (He, Xavier last)"
+
+## The gradient check: Net's backpropagation at the start against
+## central differences of the mean loss (Model's losses), 3 weights a layer.
+"u:g_rad X Y" net:g_radient< "16 32 relu 32 relu 4 softmax"
+(g1, g2, g3) := u:g_rad (w1, w2, w3)
+G := (e_nclose g1) c_at (e_nclose g2) c_at e_nclose g3
+u:l_oss := { (k, i, j, h) ->
+  W := k mo:l_ayer m0
+  n := f_irst -1 t_ake s_hape W
+  e := (s_hape W) r_eshape h * f_loat (r_ange '* r_/ s_hape W) = ((i - 1) * n) + j
+  ('+ r_/ y mo:l_osses ((k, W + e) mo:w_ith m0) mo:l_ogits X) / f_loat t_ally X
+}
+u:p_air := { p ->
+  (k, i, j) := (1 s_elect p, 2 s_elect p, 3 s_elect p)
+  (((u:l_oss (k, i, j, 1e-6)) - u:l_oss (k, i, j, -1e-6)) / 2e-6) c_at j s_elect i s_elect d_isclose k s_elect G
+}
+at := 9 3 r_eshape 1 1 1 1 9 20 1 17 32 2 1 1 2 30 7 2 33 32 3 1 1 3 20 3 3 33 4
+P := m_ix '{ q -> u:p_air q s_elect at } m_ap r_ange 9
+rel := 'm_ax r_/ (a_bs (1 s_elect_2 P) - 2 s_elect_2 P) / 1e-8 + a_bs 2 s_elect_2 P
+_ := p_rint! "gradient check, 9 weights (biases included): largest relative difference " c_at f_ormat rel
+_ := p_rint! "gradient check: " c_at d_isclose (1 + rel < 1e-5) s_elect "FAIL" "ok"
+
+## The linear baseline.
+B := (300, 0.5) ml:l_ogistic (X, y)
+u:l_inAcc := { (Xs, ys) -> ('+ r_/ f_loat ys = B ml:p_redict Xs) / f_loat t_ally ys }
+_ := p_rint! "linear (softmax regression, 300 steps at 0.5): train " c_at (f_ormat u:l_inAcc (X, y)) c_at " validation " c_at f_ormat u:l_inAcc (Xv, yv)
+
+## Training, reported every 100 steps on train and validation.
+"u:a_dam X Y lr" net:t_rain< "16 32 relu 32 relu 4 softmax"
+u:b_lock! := { s ->
+  s2 := 100 'u:a_dam p_ower s
+  (a1, a2, a3, _, _, _, _, _, _, k) := s2
+  m := (e_nclose a1) c_at (e_nclose a2) c_at e_nclose a3
+  z := m mo:l_ogits X
+  p_rint! "step " c_at (f_ormat f_loor k) c_at ": loss " c_at (f_ormat ('+ r_/ y mo:l_osses z) / f_loat t_ally X) c_at ", train " c_at (f_ormat y mo:a_ccuracy z) c_at ", validation " c_at f_ormat yv mo:a_ccuracy m mo:l_ogits Xv
+  s2
+}
+(v1, v2, v3, _, _, _, _, _, _, _) := (steps d_iv 100) 'u:b_lock! p_ower @ net:s_tate< "w1 w2 w3"
+m := (e_nclose v1) c_at (e_nclose v2) c_at e_nclose v3
+_ := p_rint! "training cost: " c_at (f_ormat steps * 3 * t_ally X) c_at " FPE (" c_at (f_ormat steps) c_at " full-batch steps of " c_at (f_ormat t_ally X) c_at ", a forward 1 and a backward 2 each)"
+
+## The end: every split once, the model and the result written.
+acc := (y mo:a_ccuracy m mo:l_ogits X) c_at (yd mo:a_ccuracy m mo:l_ogits Xd) c_at (yv mo:a_ccuracy m mo:l_ogits Xv) c_at yt mo:a_ccuracy m mo:l_ogits Xt
+_ := p_rint! "accuracy: train diagnostic validation test " c_at f_ormat acc
+_ := m mo:s_ave! "mix2k.txt"
+_ := ("train diagnostic validation test " c_at f_ormat acc) []N_PUT "rec/result.txt"
+"done"
