@@ -1,0 +1,104 @@
+#!/usr/bin/env xetal
+## Faults: what each fault changes, what it leaves alone, and that the
+## same seed gives the same damage. Run with "just run-lib Faults basics".
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"k:" u_se< "Check"
+m := 7 mo:i_nit 6 5 4 3
+## How many weights (bias rows excluded) differ, per layer.
+u:d_iff := { a b -> '{ k -> '+ r_/ r_avel (-1 d_rop k mo:l_ayer a) != -1 d_rop k mo:l_ayer b } e_ach r_ange t_ally a }
+## Whether every layer's bias row is unchanged.
+u:b_iasKept := { a b -> '& r_/ '{ k -> (-1 t_ake k mo:l_ayer a) m_atch -1 t_ake k mo:l_ayer b } e_ach r_ange t_ally a }
+## The weights of layer k, bias row dropped.
+u:w_t := { k a -> -1 d_rop k mo:l_ayer a }
+
+### none
+(n0, (kn, ln)) := fa:n_one m
+"none: the same model" k:t_est k:t_rue n0 m_atch m
+"none: labeled, no layer" k:t_est k:t_rue (kn m_atch "none") & 0 = t_ally ln
+
+### one extreme weight
+(e1, (ke, le)) := (3, 20.0) fa:e_xtreme m
+(e2, _) := (3, 20.0) fa:e_xtreme m
+(e3, _) := (4, 20.0) fa:e_xtreme m
+ka := f_irst le
+"extreme: one weight in one layer" k:t_est (0 + ka = r_ange 3) k:i_s m u:d_iff e1
+"extreme: biases kept" k:t_est k:t_rue m u:b_iasKept e1
+"extreme: 20 times the layer's largest" k:t_est (20.0 * 'm_ax r_/ r_avel a_bs ka u:w_t m) k:n_ear 'm_ax r_/ r_avel a_bs ka u:w_t e1
+"extreme: labeled" k:t_est "extreme" k:i_s ke
+"extreme: same seed, same damage" k:t_est k:t_rue e1 m_atch e2
+"extreme: another seed, other damage" k:t_est k:t_rue n_ot e1 m_atch e3
+
+### an exponent bit flip
+(b1, (kb, lb)) := (5, 3) fa:b_itFlip m
+kb1 := f_irst lb
+d := (r_avel kb1 u:w_t b1) / r_avel kb1 u:w_t m
+"bit flip: one weight in one layer" k:t_est (0 + kb1 = r_ange 3) k:i_s m u:d_iff b1
+"bit flip: bit 3 multiplies by 2^8 or 2^-8" k:t_est k:t_rue (256.0 m_ember? d) | (1.0 / 256.0) m_ember? d
+"bit flip: biases kept" k:t_est k:t_rue m u:b_iasKept b1
+"bit flip: labeled" k:t_est "bitflip" k:i_s kb
+"bit flip: the exponent" k:t_est (-4 -1 0 0 1 -1022 1023) k:i_s fa:e_xponent (0.1 0.75 1.0 1.5 2.0) c_at (2.0 ^ -1022) c_at 1.7976931348623157e308
+"bit flip: bit 0" k:t_est (0.05 0.5 1.5) k:i_s 0 fa:f_lip 0.1 1.0 0.75
+"bit flip: bit 10 up, exact" k:t_est ((0.1 * 2.0 ^ 512) * 2.0 ^ 512) k:i_s 10 fa:f_lip 0.1
+"bit flip: bit 10 down, exact" k:t_est (2.0 ^ -1022) k:i_s 10 fa:f_lip 4.0
+"bit flip: flipped twice, the same number" k:t_est (0.1 0.75 1.5 -3.25) k:i_s 4 fa:f_lip 4 fa:f_lip 0.1 0.75 1.5 -3.25
+"bit flip: a non-finite result is refused" k:t_est "flip" k:i_s '{ @ -> f_ormat 10 fa:f_lip 1.0 } []T_RAP '{ e -> []R_ECOVER []E_CODE e }
+"bit flip: zero is refused" k:t_est "flip" k:i_s '{ @ -> f_ormat 2 fa:f_lip 0.0 } []T_RAP '{ e -> []R_ECOVER []E_CODE e }
+"bit flip: a subnormal result is refused" k:t_est "flip" k:i_s '{ @ -> f_ormat 10 fa:f_lip 2.0 } []T_RAP '{ e -> []R_ECOVER []E_CODE e }
+
+### an amplified row (the paper's row: one output unit; our column)
+(r1, (kr, lr)) := (2, 8.0) fa:r_ow m
+kr1 := f_irst lr
+Wr := kr1 u:w_t m
+Rr := kr1 u:w_t r1
+j := w_here '| r_/ Wr != Rr
+"row: one output unit" k:t_est 1 k:i_s t_ally j
+"row: its weights 8 times" k:t_est (8.0 * j s_elect_2 Wr) k:n_ear j s_elect_2 Rr
+"row: the rest of the layer kept" k:t_est ((0 + kr1 = r_ange 3) * f_irst s_hape Wr) k:i_s m u:d_iff r1
+"row: biases kept" k:t_est k:t_rue m u:b_iasKept r1
+"row: labeled" k:t_est "row" k:i_s kr
+
+### an amplified column (the paper's column: one input; our row)
+(c1, (kc, lc)) := (2, 8.0) fa:c_olumn m
+kc1 := f_irst lc
+Wc := kc1 u:w_t m
+Cc := kc1 u:w_t c1
+i := w_here '| r_/_2 Wc != Cc
+"column: one input" k:t_est 1 k:i_s t_ally i
+"column: its weights 8 times" k:t_est (8.0 * i s_elect Wc) k:n_ear i s_elect Cc
+"column: biases kept" k:t_est k:t_rue m u:b_iasKept c1
+"column: labeled" k:t_est "column" k:i_s kc
+
+### unstructured pruning
+(p1, (kp, lp)) := (1, 0.65) fa:p_rune m
+kp1 := f_irst lp
+Wp := kp1 u:w_t p1
+n := '* r_/ s_hape Wp
+"prune: 65% of one layer's weights zero" k:t_est (f_loor 0.5 + 0.65 * f_loat n) k:i_s '+ r_/ r_avel Wp = 0.0
+"prune: the others kept" k:t_est k:t_rue '& r_/ r_avel (Wp = 0.0) | Wp = kp1 u:w_t m
+"prune: other layers kept" k:t_est ((0 + kp1 = r_ange 3) * '+ r_/ r_avel Wp = 0.0) k:i_s m u:d_iff p1
+"prune: biases kept" k:t_est k:t_rue m u:b_iasKept p1
+"prune: labeled" k:t_est "prune" k:i_s kp
+(q1, _) := (1, 0.65) fa:p_rune m
+"prune: same seed, same damage" k:t_est k:t_rue p1 m_atch q1
+
+### a rank-1 spectral spike
+(s1, (ks, ls)) := (6, 1.0) fa:s_pike m
+ks1 := f_irst ls
+D := (ks1 u:w_t s1) - ks1 u:w_t m
+"spike: one layer" k:t_est (ks1 = r_ange 3) k:i_s 0 < m u:d_iff s1
+"spike: the change is rank 1" k:t_est D k:n_ear ((1 s_elect_2 D) '* t_able 1 s_elect D) / 1 s_elect 1 s_elect D
+u:f_ro := { A -> ('+ r_/ r_avel A * A) ^ 0.5 }
+"spike: its size is the strength times the layer's Frobenius norm" k:t_est (u:f_ro ks1 u:w_t m) k:n_ear u:f_ro D
+"spike: biases kept" k:t_est k:t_rue m u:b_iasKept s1
+"spike: labeled" k:t_est "spike" k:i_s ks
+(t0, _) := (6, 0.0) fa:s_pike m
+"spike: strength 0 changes nothing" k:t_est k:t_rue t0 m_atch m
+
+### two at once
+(w2, (k2, l2)) := (fa:e_xtreme (3, 20.0), fa:r_ow (2, 8.0)) fa:t_wo m
+(x1, _) := (3, 20.0) fa:e_xtreme m
+(x2, _) := (2, 8.0) fa:r_ow x1
+"two: the second applied to the first" k:t_est k:t_rue w2 m_atch x2
+"two: labeled with both" k:t_est "extreme+row" k:i_s k2
+"two: both layers" k:t_est (le c_at lr) k:i_s l2

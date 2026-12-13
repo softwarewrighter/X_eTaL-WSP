@@ -1,0 +1,7 @@
+3
+0.4673019577242864 0.2124026013305761 0.0007929390605794043 0.0 0.0
+ok: past half, the median magnitude is exactly 0
+ok: at half (an even count), the median is half the smallest kept weight, not 0
+ok: rho as written stops the program
+ok: eta: no column norm is 0
+1.1330596005885067

@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 `design` a decision recorded, `plan` saga planning and reordering,
 `chore` agentrail bookkeeping (step complete, saga archive).
 
+## 2026-12-13
+
+- 08:44 `feat` libs/Faults (Saga 1 step 4): seeded, labeled faults with a strength knob: none, one extreme weight, an exponent bit flip (binary64, exact as a power of 2, refusing non-normal results: asks X1), an amplified row or column (the paper's, so our column or row), random unstructured pruning, a rank-1 spectral spike, two at once. Property tests for each (what changed, what did not, same seed same damage). Pruning past half pinned: the median magnitude is exactly 0 and rho as written is error[division-by-zero], eta stays 1.13 (G5). The small model's test accuracy under each fault in the reference; bit 10 is the catastrophic flip, bits 4 to 9 shrink a weight. Gaps G16 to G19 recorded. Baselines blessed after reading them.
+
 ## 2026-12-12
 
 - 18:05 `docs` asks L1 landed: Random's r:s_amples at about 11 us a draw at the new pin (256,000 in 2.8 s, measured). libs/Tasks keeps its own MINSTD, now as a choice, not a workaround: it is about twice as fast still, and the committed models' data stay the same.

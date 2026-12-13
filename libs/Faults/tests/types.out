@@ -1,0 +1,10 @@
+l:e_xponent : Float -> Int
+l:f_lip : Int -> Float -> Float
+l:n_one : (Any a, Num b) => a -> (a, (Char, b))
+l:e_xtreme : (Int, Float) -> Box Float -> (Box Float, (Char, Int))
+l:b_itFlip : (Int, Int) -> Box Float -> (Box Float, (Char, Int))
+l:r_ow : (Int, Float) -> Box Float -> (Box Float, (Char, Int))
+l:c_olumn : (Int, Float) -> Box Float -> (Box Float, (Char, Int))
+l:p_rune : (Int, Float) -> Box Float -> (Box Float, (Char, Int))
+l:s_pike : (Int, Float) -> Box Float -> (Box Float, (Char, Int))
+l:t_wo : (Any a, Any b, Any d) => (a -> (b, (Char, c)), b -> (d, (Char, c))) -> a -> (d, (Char, c))

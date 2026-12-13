@@ -1,0 +1,39 @@
+#!/usr/bin/env xetal
+## Pruning past half: what the paper's Stage 1 scores do then (pinned
+## for docs/paper.md G5; libs/Edit implements the choice). rho is
+## max|W| / med|W| over a matrix's entries, eta the largest over the
+## median row norm (the paper's rows: output units, our columns).
+## Run with "just run-lib Faults pruned".
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"sx:" u_se< "Statistics"
+"k:" u_se< "Check"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+## Layer k's weights, bias row dropped.
+u:w_t := { k a -> -1 d_rop k mo:l_ayer a }
+## The median magnitude of layer k after pruning the fraction p.
+u:m_ed := { p ->
+  (d, (_, l)) := (2, p) fa:p_rune m
+  sx:m_edian r_avel a_bs (f_irst l) u:w_t d
+}
+(d65, (_, l65)) := (2, 0.65) fa:p_rune m
+k := f_irst l65
+W := k u:w_t d65
+# The layer pruned, and the median magnitude of its weights after
+# pruning 0, 40, 50, 51 and 65 percent.
+k
+'u:m_ed e_ach 0.0 0.4 0.5 0.51 0.65
+"past half, the median magnitude is exactly 0" k:t_est (0.0 0.0) k:i_s 'u:m_ed e_ach 0.51 0.65
+"at half (an even count), the median is half the smallest kept weight, not 0" k:t_est k:t_rue 0.0 < u:m_ed 0.5
+# rho as written: max over a median of 0 is an error in X_eTaL (a
+# Float divided by 0 is error[division-by-zero], not infinity).
+u:r_ho := { A -> f_ormat ('m_ax r_/ r_avel a_bs A) / sx:m_edian r_avel a_bs A }
+"rho as written stops the program" k:t_est "division-by-zero" k:i_s '{ @ -> u:r_ho W } []T_RAP '{ e -> []R_ECOVER []E_CODE e }
+# eta stays finite: each output unit keeps about 35% of its weights.
+n := ('+ r_/ W * W) ^ 0.5
+"eta: no column norm is 0" k:t_est k:t_rue '& r_/ n > 0.0
+eta := ('m_ax r_/ n) / sx:m_edian n
+eta
+# The anomaly score takes rho's median over the model's matrices, so a
+# single pruned layer makes it undefined as written; G5 sets rho to 0
+# for a median below 1e-12 (the threshold at which O1 skips a matrix).

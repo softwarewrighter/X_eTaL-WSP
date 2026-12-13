@@ -1,0 +1,41 @@
+#!/usr/bin/env xetal
+## The small model (models/mix2k, test accuracy 0.9453 undamaged) under
+## each fault: its test accuracy for seeds 1, 2 and 3 (the seed picks
+## the layer and the place), and the layers hit. A report, so it may
+## read the test split. Run with "just demo-lib Faults table".
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(X, y) := (ta:m_ix2k @) ta:s_plit 4
+## One fault's line: its name, then the accuracy and layer per seed
+## ("refused" where the fault refuses, as a bit flip that would leave
+## no finite number).
+u:l_ine := { (name, f_) ->
+  o_ne := { s ->
+    '{ @ ->
+      (d, (_, l)) := f_ s
+      (f_ormat y mo:a_ccuracy d mo:l_ogits X) c_at " (" c_at (f_ormat l) c_at ")"
+    } []T_RAP '{ e -> []R_ECOVER "refused (" c_at ([]E_CODE e) c_at ")" }
+  }
+  (22 t_ake name) c_at e_nlist '{ s -> (24 t_ake o_ne s) } m_ap 1 2 3
+}
+# fault                 seed 1 (layer)          seed 2 (layer)          seed 3 (layer)
+_ := p_rint! u:l_ine ("none", '{ s -> fa:n_one m })
+_ := p_rint! u:l_ine ("extreme x3", '{ s -> (s, 3.0) fa:e_xtreme m })
+_ := p_rint! u:l_ine ("extreme x10", '{ s -> (s, 10.0) fa:e_xtreme m })
+_ := p_rint! u:l_ine ("extreme x100", '{ s -> (s, 100.0) fa:e_xtreme m })
+_ := p_rint! u:l_ine ("bitflip bit 2 (x2^4)", '{ s -> (s, 2) fa:b_itFlip m })
+_ := p_rint! u:l_ine ("bitflip bit 4 (x2^16)", '{ s -> (s, 4) fa:b_itFlip m })
+_ := p_rint! u:l_ine ("bitflip bit 10", '{ s -> (s, 10) fa:b_itFlip m })
+_ := p_rint! u:l_ine ("row x3", '{ s -> (s, 3.0) fa:r_ow m })
+_ := p_rint! u:l_ine ("row x10", '{ s -> (s, 10.0) fa:r_ow m })
+_ := p_rint! u:l_ine ("column x3", '{ s -> (s, 3.0) fa:c_olumn m })
+_ := p_rint! u:l_ine ("column x10", '{ s -> (s, 10.0) fa:c_olumn m })
+_ := p_rint! u:l_ine ("prune 40%", '{ s -> (s, 0.4) fa:p_rune m })
+_ := p_rint! u:l_ine ("prune 65%", '{ s -> (s, 0.65) fa:p_rune m })
+_ := p_rint! u:l_ine ("prune 90%", '{ s -> (s, 0.9) fa:p_rune m })
+_ := p_rint! u:l_ine ("spike 0.3", '{ s -> (s, 0.3) fa:s_pike m })
+_ := p_rint! u:l_ine ("spike 1", '{ s -> (s, 1.0) fa:s_pike m })
+_ := p_rint! u:l_ine ("spike 3", '{ s -> (s, 3.0) fa:s_pike m })
+_ := p_rint! u:l_ine ("extreme x10 + row x10", '{ s -> (fa:e_xtreme (s, 10.0), fa:r_ow (s + 10, 10.0)) fa:t_wo m })

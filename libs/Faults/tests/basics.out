@@ -1,0 +1,44 @@
+ok: none: the same model
+ok: none: labeled, no layer
+ok: extreme: one weight in one layer
+ok: extreme: biases kept
+ok: extreme: 20 times the layer's largest
+ok: extreme: labeled
+ok: extreme: same seed, same damage
+ok: extreme: another seed, other damage
+ok: bit flip: one weight in one layer
+ok: bit flip: bit 3 multiplies by 2^8 or 2^-8
+ok: bit flip: biases kept
+ok: bit flip: labeled
+ok: bit flip: the exponent
+ok: bit flip: bit 0
+ok: bit flip: bit 10 up, exact
+ok: bit flip: bit 10 down, exact
+ok: bit flip: flipped twice, the same number
+ok: bit flip: a non-finite result is refused
+ok: bit flip: zero is refused
+ok: bit flip: a subnormal result is refused
+ok: row: one output unit
+ok: row: its weights 8 times
+ok: row: the rest of the layer kept
+ok: row: biases kept
+ok: row: labeled
+ok: column: one input
+ok: column: its weights 8 times
+ok: column: biases kept
+ok: column: labeled
+ok: prune: 65% of one layer's weights zero
+ok: prune: the others kept
+ok: prune: other layers kept
+ok: prune: biases kept
+ok: prune: labeled
+ok: prune: same seed, same damage
+ok: spike: one layer
+ok: spike: the change is rank 1
+ok: spike: its size is the strength times the layer's Frobenius norm
+ok: spike: biases kept
+ok: spike: labeled
+ok: spike: strength 0 changes nothing
+ok: two: the second applied to the first
+ok: two: labeled with both
+ok: two: both layers

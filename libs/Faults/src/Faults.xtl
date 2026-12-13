@@ -1,0 +1,199 @@
+## Faults: seeded, labeled damage to a model's weights, including none
+## Import it with an alias of your choice: "fa:" u_se< "Faults".
+## The reference is libs/Faults/docs/README.md.
+## Names with l: are exported; the others are private to this file.
+##
+## Each fault takes a setting (a seed and a strength) and a model
+## (libs/Model) and gives the damaged model and its label: the kind
+## and the layers damaged. The label is for scoring an experiment
+## only; no detector, operator or router may read it. A fault touches
+## one layer's weights, never its bias row; the seed picks the layer
+## and the place, read by position from the Tasks library's generator
+## (so the same seed gives the same damage, on any machine).
+
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+
+### Helpers
+
+## A choice from 1 to n by the seed's uniform number at position j.
+h:p_ick := { (seed, j, n) -> 1 + f_loor (f_loat n) * f_irst seed ta:u_niform 1 r_eshape j }
+
+## The layer a seed damages, from 1 to the model's layer count.
+h:l_ayerOf := { seed m -> h:p_ick (seed, 1, t_ally m) }
+
+## Layer k's weights, its bias row dropped.
+h:w_eights := { k m -> -1 d_rop k mo:l_ayer m }
+
+## The model with layer k's weights replaced, its bias row kept.
+h:s_et := { (k, W) m -> (k, W c_at -1 t_ake k mo:l_ayer m) mo:w_ith m }
+
+## The i by o mask (0.0 or 1.0) of row i0 and column j0 (0 for all).
+h:m_ask := { (i, o, i0, j0) -> (f_loat (i0 = 0) | i0 = r_ange i) '* t_able f_loat (j0 = 0) | j0 = r_ange o }
+
+## W with the masked entries replaced by v; the others are kept
+## exactly (times 1, plus 0).
+h:p_ut := { (M, v) W -> (W * 1.0 - M) + M * v }
+
+### Floats and their exponent bits
+
+## `fa:e_xponent x`: e with 2^e <= |x| < 2^(e + 1), exactly, for normal
+## nonzero x (the unbiased exponent of a Float, IEEE-754 binary64).
+## >> "fa:" u_se< "Faults"
+## >> fa:e_xponent 0.1 1.0 3.0 1e-300
+## -4 0 1 -997
+l:e_xponent := { x ->
+  a := a_bs x
+  e := f_loor (l_og a) / l_og 2.0
+  e1 := e - (2.0 ^ f_loat e) > a
+  e1 + (2.0 ^ f_loat e1 + 1) <= a
+}
+
+## `b fa:f_lip x`: x with bit b (0 to 10) of its 11-bit binary64
+## exponent field flipped: x times 2^(2^b) when the bit was 0, divided
+## by it when it was 1; exact, as a Float is stored. Refused
+## (error[flip]) for 0, a subnormal or a non-finite x, and when the
+## result would not be a normal finite Float, where the true flip
+## gives an infinity, a NaN or a subnormal.
+## >> "fa:" u_se< "Faults"
+## >> 3 fa:f_lip 0.1 -1.5
+## 0.000390625 -0.005859375
+l:f_lip := { b x ->
+  n_ot (b >= 0) & b <= 10 ? "flip" []S_IGNAL "f_lip: bit " c_at (f_ormat b) c_at " of an 11-bit exponent"
+  a := a_bs x
+  n_ot '& r_/ r_avel ((x - x) = 0.0) & a >= 2.0 ^ -1022 ? "flip" []S_IGNAL "f_lip: 0, a subnormal or a non-finite number has no normal exponent to flip"
+  E := 1023 + l:e_xponent x
+  p := 2 ^ b
+  F := E + p * 1 - 2 * (E d_iv p) m_od 2
+  n_ot '& r_/ r_avel (F >= 1) & F <= 2046 ? "flip" []S_IGNAL "f_lip: bit " c_at (f_ormat b) c_at " flipped leaves no normal finite Float (exponent field " c_at (f_ormat r_avel F) c_at ")"
+  d := F - E
+  h := d d_iv 2
+  (x * 2.0 ^ f_loat h) * 2.0 ^ f_loat d - h
+}
+
+### The faults
+
+## `fa:n_one m`: no damage: the model itself, labeled "none".
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, layers)) := fa:n_one 1 mo:i_nit 3 2
+## >> kind
+## none
+l:n_one := { m -> (m, ("none", 0 t_ake 1)) }
+
+## `(seed, s) fa:e_xtreme m`: one weight set to s times its layer's
+## largest magnitude, with its own sign (+ for 0). "extreme".
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, layers)) := (1, 10.0) fa:e_xtreme 1 mo:i_nit 4 3 2
+## >> layers
+## 1
+l:e_xtreme := { (seed, s) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  (i, o) := (1 s_elect s_hape W, 2 s_elect s_hape W)
+  M := h:m_ask (i, o, h:p_ick (seed, 2, i), h:p_ick (seed, 3, o))
+  v := '+ r_/ r_avel M * W
+  g := 1.0 - 2.0 * f_loat v < 0.0
+  ((k, (M, g * s * 'm_ax r_/ r_avel a_bs W) h:p_ut W) h:s_et m, ("extreme", 1 r_eshape k))
+}
+
+## `(seed, b) fa:b_itFlip m`: one weight with bit b of its exponent
+## flipped (f_lip: times or over 2^(2^b)). "bitflip". Refused
+## (error[flip]) where f_lip refuses: a weight of 0, or a flip
+## leaving no normal finite Float (bit 10 of a weight under 1 in
+## magnitude is fine: about 1e307 or more).
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, _)) := (1, 2) fa:b_itFlip 1 mo:i_nit 4 3 2
+## >> kind
+## bitflip
+l:b_itFlip := { (seed, b) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  (i, o) := (1 s_elect s_hape W, 2 s_elect s_hape W)
+  M := h:m_ask (i, o, h:p_ick (seed, 2, i), h:p_ick (seed, 3, o))
+  v := '+ r_/ r_avel M * W
+  ((k, (M, b l:f_lip v) h:p_ut W) h:s_et m, ("bitflip", 1 r_eshape k))
+}
+
+## `(seed, s) fa:r_ow m`: one output unit's incoming weights times s:
+## the paper's row of W, a column of ours (libs/Model). "row".
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, _)) := (1, 8.0) fa:r_ow 1 mo:i_nit 4 3 2
+## >> kind
+## row
+l:r_ow := { (seed, s) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  (i, o) := (1 s_elect s_hape W, 2 s_elect s_hape W)
+  M := h:m_ask (i, o, 0, h:p_ick (seed, 2, o))
+  ((k, (M, s * W) h:p_ut W) h:s_et m, ("row", 1 r_eshape k))
+}
+
+## `(seed, s) fa:c_olumn m`: one input's outgoing weights times s: the
+## paper's column of W, a row of ours. "column".
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, _)) := (1, 8.0) fa:c_olumn 1 mo:i_nit 4 3 2
+## >> kind
+## column
+l:c_olumn := { (seed, s) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  (i, o) := (1 s_elect s_hape W, 2 s_elect s_hape W)
+  M := h:m_ask (i, o, h:p_ick (seed, 2, i), 0)
+  ((k, (M, s * W) h:p_ut W) h:s_et m, ("column", 1 r_eshape k))
+}
+
+## `(seed, p) fa:p_rune m`: unstructured pruning: the fraction p of one
+## layer's weights (rounded to the nearest count), chosen at random
+## (not by size), set to 0. "prune". Past half, the layer's median
+## magnitude is 0 (docs/paper.md G5).
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (d, (_, layers)) := (1, 0.5) fa:p_rune 1 mo:i_nit 4 3 2
+## >> '+ r_/ r_avel 0.0 = -1 d_rop (f_irst layers) mo:l_ayer d
+## 6
+l:p_rune := { (seed, p) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  n := '* r_/ s_hape W
+  c := f_loor 0.5 + p * f_loat n
+  Z := (s_hape W) r_eshape f_loat (r_ange n) m_ember? c t_ake g_rade seed ta:u_niform 1000 + r_ange n
+  ((k, (Z, 0.0) h:p_ut W) h:s_et m, ("prune", 1 r_eshape k))
+}
+
+## `(seed, s) fa:s_pike m`: a rank-1 spectral spike: one layer's
+## weights plus s times their Frobenius norm times u v', u and v random
+## unit vectors (normal draws, normalized). "spike".
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, _)) := (1, 1.0) fa:s_pike 1 mo:i_nit 4 3 2
+## >> kind
+## spike
+l:s_pike := { (seed, s) m ->
+  k := seed h:l_ayerOf m
+  W := k h:w_eights m
+  (i, o) := (1 s_elect s_hape W, 2 s_elect s_hape W)
+  u0 := seed ta:g_auss 1000 + r_ange i
+  v0 := seed ta:g_auss 2000 + r_ange o
+  u := u0 / ('+ r_/ u0 * u0) ^ 0.5
+  v := v0 / ('+ r_/ v0 * v0) ^ 0.5
+  f := ('+ r_/ r_avel W * W) ^ 0.5
+  ((k, W + (s * f) * u '* t_able v) h:s_et m, ("spike", 1 r_eshape k))
+}
+
+## `(f, g) fa:t_wo m`: two faults at once, g applied to what f gave;
+## the kinds joined by "+", both layers (in order) in the label.
+## >> "fa:" u_se< "Faults"
+## >> "mo:" u_se< "Model"
+## >> (_, (kind, _)) := (fa:e_xtreme (1, 10.0), fa:r_ow (2, 8.0)) fa:t_wo 1 mo:i_nit 4 3 2
+## >> kind
+## extreme+row
+l:t_wo := { (f_, g_) m ->
+  (m1, (k1, l1)) := f_ m
+  (m2, (k2, l2)) := g_ m1
+  (m2, (k1 c_at "+" c_at k2, l1 c_at l2))
+}
