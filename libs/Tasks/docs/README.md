@@ -22,8 +22,11 @@ scaled to variance 1): no transcendental function, so no platform's
 `log` or `cos` enters the data; its tails stop at `2 sqrt 3`.
 
 Why not Random's counter API (`r:s_amples`), which is order-free too:
-it is about 0.2 ms a draw here, and a task of 4,000 examples needs a
-quarter of a million (docs/asks.md L1).
+it was about 0.2 ms a draw, and a task of 4,000 examples needs a
+quarter of a million (docs/asks.md L1). Since L1 landed (X_eTaL-libraries
+891e78b, at our pin) it is about 11 us a draw: 256,000 in 2.8 s,
+against 1.4 s here. Tasks keeps MINSTD: faster still, and switching
+would change the data the committed models were trained on.
 
 Positions used by `c_lusters`, for seed s: the centers at 1 to `c d`,
 example e's center at `2^20 + e`, its noise (`g_auss` positions

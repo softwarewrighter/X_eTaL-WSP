@@ -15,8 +15,9 @@ in four disjoint splits.
 | [`demos/`](demos/) | programs that use it |
 | [`tests/`](tests/) | reg-rs baselines: the test programs, the exports' types (`types.rgt`) and the demos (`demo-*.rgt`) |
 
-It works around docs/asks.md L1 (Random's counter API is too slow for
-a quarter of a million draws) with its own position-read generator.
+It reads its own position-read generator (MINSTD), not Random: about
+twice as fast as Random's Philox even since docs/asks.md L1 landed,
+and the data the committed models were trained on stay the same.
 
 ```bash
 just demo-lib Tasks     # run its demos
