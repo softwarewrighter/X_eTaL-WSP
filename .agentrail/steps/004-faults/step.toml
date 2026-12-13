@@ -1,8 +1,9 @@
 number = 4
 slug = "faults"
-status = "in-progress"
+status = "completed"
 description = "Saga 1 step 4: faults (docs/plan.md, Traps). libs/Faults (alias fa:), test-fi..."
 role = "production"
 context_files = []
 created_at = "2026-12-11T10:17:11"
-commits = []
+completed_at = "2026-12-13T09:23:03"
+commits = ["1f7ae6238943e05b35895774dca858987e76ab50"]

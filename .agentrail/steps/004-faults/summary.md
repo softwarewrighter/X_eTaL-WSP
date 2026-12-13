@@ -1,0 +1,1 @@
+libs/Faults: none, extreme, exact exponent bit flip (refusing non-normal), row, column, random pruning, rank-1 spike, two at once; strength knobs; labels for scoring only; property tests; pruning past half pinned (med 0, rho errors, eta finite); accuracy table of mix2k under each fault in docs. Gaps G16-G19, ask X1.
