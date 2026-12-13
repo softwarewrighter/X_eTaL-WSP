@@ -13,6 +13,7 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 
 ## 2026-12-12
 
+- 18:05 `build` Pin X_eTaL-ML d9a7829, moving X_eTaL d1ba8a2 to b43a534 (built-in bitwise operations, b_itXor and others) and X_eTaL-libraries c7e812e to 891e78b (Random's Philox on b_itXor, our ask L1: about 11 us a draw, was 0.19 ms). The gate passes with every baseline unchanged, models/mix2k's recorded accuracy included.
 - 15:58 `feat` libs/Model, libs/Tasks and models/mix2k (Saga 1 step 3). Model: a ReLU network as a value in X_eTaL-ML's NN layout (the paper's transposition stated once), forward with every layer's input and its FPE, per-example loss and correctness, w_ith for edits as values, text save and load that round-trips exactly; its logits match Net's network, and Net's gradient matches finite differences of its losses. Tasks: MINSTD read by position (order-free, integer until the last division), Irwin-Hall noise, the clusters task, four disjoint splits; works around asks L1 (Random's counter API too slow). models/mix2k: 16-32-32-4, 1,732 numbers, trained offline once (600 full-batch Adam steps, 654 s, 3.7M FPE; just train-model): train 1.0, diagnostic 0.961, validation 0.947, test 0.945, against 0.756 validation for a linear model; the gate checks that the committed weights give exactly the recorded accuracy (2.7 s). Baselines blessed after reading them.
 
 ## 2026-12-11
