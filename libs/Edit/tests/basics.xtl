@@ -1,0 +1,102 @@
+#!/usr/bin/env xetal
+## Edit: Stage 1's scores and O1's properties: it changes nothing
+## within bounds, the clip is the nearest matrix in its box, and where
+## O1 is idempotent and where its two passes interact. Run with
+## "just run-lib Edit basics".
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+"sx:" u_se< "Statistics"
+"k:" u_se< "Check"
+m := 7 mo:i_nit 6 5 4 3
+## The largest entry of |A - B|.
+u:g_ap := { A B -> 'm_ax r_/ r_avel a_bs A - B }
+## The squared Frobenius distance.
+u:d_ist := { A B -> '+ r_/ r_avel (A - B) * A - B }
+
+### rho and eta
+"rho: max over median magnitude" k:t_est 3.2 k:i_s ed:r_ho 2 2 r_eshape 1.0 -2.0 3.0 8.0
+"eta: largest over median column norm" k:t_est 5.0 k:i_s ed:e_ta 2 3 r_eshape 3.0 1.0 0.0 4.0 0.0 1.0
+"rho: a scale does not change it" k:t_est (ed:r_ho 1 ed:w_eights m) k:n_ear ed:r_ho 7.5 * 1 ed:w_eights m
+"rho: 0 when over half the entries are 0 (G5)" k:t_est 0.0 k:i_s ed:r_ho 2 3 r_eshape 0.0 0.0 0.0 0.0 5.0 1.0
+"eta: 0 when over half the columns are 0 (G5)" k:t_est 0.0 k:i_s ed:e_ta 2 3 r_eshape 0.0 0.0 1.0 0.0 0.0 1.0
+"eta: 0 for a zero matrix" k:t_est 0.0 k:i_s ed:e_ta 2 2 r_eshape 0.0
+"eta: a weight near the largest Float gives its norm, not infinity" k:t_est (1e300 / 2.0 ^ 0.5) k:n_ear ed:e_ta 2 3 r_eshape 1e300 1.0 1.0 0.0 1.0 1.0
+(r, e) := ed:s_cores m
+"scores: one rho and one eta per layer" k:t_est (3 3) k:i_s (t_ally r) c_at t_ally e
+"scores: rho is at least 1, eta too" k:t_est k:t_rue '& r_/ (r >= 1.0) & e >= 1.0
+
+### the anomaly score finds the damaged layer
+(x2, (_, lx)) := (1, 20.0) fa:e_xtreme m
+(kx, sx) := ed:l_ocate x2
+"anomaly: an extreme weight's layer is located" k:t_est (f_irst lx) k:i_s kx
+"anomaly: and scores over 4.0" k:t_est k:t_rue sx > 4.0
+(p2, (_, lp)) := (2, 0.65) fa:p_rune m
+"anomaly: a layer pruned past half scores rho 0, not an error" k:t_est 0.0 k:i_s ed:r_ho (f_irst lp) ed:w_eights p2
+"anomaly: one per layer" k:t_est 3 k:i_s t_ally ed:a_nomaly p2
+
+### the clip
+W := 2 ed:w_eights m
+d := sx:m_edian r_avel a_bs W
+"clip: within the box, W exactly" k:t_est k:t_rue W m_atch 100.0 ed:c_lip W
+"clip: inside +-t med|W|" k:t_est k:t_rue ('m_ax r_/ r_avel a_bs 1.5 ed:c_lip W) <= 1.5 * d
+"clip: idempotent, exactly (the median does not move)" k:t_est k:t_rue (1.5 ed:c_lip W) m_atch 1.5 ed:c_lip 1.5 ed:c_lip W
+"clip: entries inside the box are kept exactly" k:t_est k:t_rue '& r_/ r_avel ((a_bs W) > 1.5 * d) | W = 1.5 ed:c_lip W
+## Twenty random matrices inside the box: none is nearer to W than the
+## clip is (squared Frobenius distance).
+C := 1.5 ed:c_lip W
+u:b_ox := { j -> (s_hape W) r_eshape (1.5 * d) * (2.0 * 3 ta:u_niform (j * 1000) + r_ange '* r_/ s_hape W) - 1.0 }
+"clip: the nearest matrix in the box (20 random rivals)" k:t_est k:t_rue '& r_/ '{ j -> (W u:d_ist C) <= W u:d_ist u:b_ox j } e_ach r_ange 20
+"clip: skipped when med|W| is under 1e-12" k:t_est k:t_rue (2 3 r_eshape 0.0 0.0 0.0 0.0 5.0 1.0) m_atch 1.0 ed:c_lip 2 3 r_eshape 0.0 0.0 0.0 0.0 5.0 1.0
+
+### the rescale
+n := ('+ r_/ W * W) ^ 0.5
+c := 1.1 * sx:m_edian n
+R := 1.1 ed:r_escale W
+nR := ('+ r_/ R * R) ^ 0.5
+"rescale: within bounds, W exactly" k:t_est k:t_rue W m_atch 100.0 ed:r_escale W
+"rescale: no column over tr times the median norm" k:t_est k:t_rue '& r_/ nR <= c * 1.0 + 1e-12
+"rescale: columns within it are kept exactly" k:t_est k:t_rue '& r_/ (n > c) | '& r_/ W = R
+j := f_irst w_here n > c
+"rescale: a scaled column keeps its direction" k:t_est ((c / j s_elect n) * j s_elect_2 W) k:n_ear j s_elect_2 R
+"rescale: idempotent, to rounding" k:t_est k:t_rue (R u:g_ap 1.1 ed:r_escale R) < 1e-12
+"rescale: skipped when the median norm is under 1e-12" k:t_est k:t_rue (2 3 r_eshape 0.0 0.0 1.0 0.0 0.0 1.0) m_atch 1.0 ed:r_escale 2 3 r_eshape 0.0 0.0 1.0 0.0 0.0 1.0
+
+### O1: clip, then rescale
+"O1: within bounds, nothing changes" k:t_est k:t_rue W m_atch (100.0, 100.0) ed:o_1 W
+"O1: the clip, then the rescale" k:t_est k:t_rue (2.5 ed:r_escale 6.0 ed:c_lip W) m_atch (6.0, 2.5) ed:o_1 W
+## At the paper's settings, on damaged layers, a second pass changes
+## nothing beyond rounding.
+u:t_wice := { (t, F) ->
+  (a, (_, l)) := F
+  V := (f_irst l) ed:w_eights a
+  O := (t, 2.5) ed:o_1 V
+  O u:g_ap (t, 2.5) ed:o_1 O
+}
+"O1: idempotent to rounding on an extreme weight, t = 6" k:t_est k:t_rue 1e-12 > u:t_wice (6.0, (1, 20.0) fa:e_xtreme m)
+"O1: on a row outlier, t = 6" k:t_est k:t_rue 1e-12 > u:t_wice (6.0, (2, 8.0) fa:r_ow m)
+"O1: on a column outlier, t = 10" k:t_est k:t_rue 1e-12 > u:t_wice (10.0, (3, 8.0) fa:c_olumn m)
+"O1: on a spike, t = 14" k:t_est k:t_rue 1e-12 > u:t_wice (14.0, (4, 3.0) fa:s_pike m)
+## Where the passes interact: the rescale moves the median, so the
+## clip of a second pass has a lower bound. Columns (0.9, 0.9),
+## (0.1, 1) and (0.1, 1); med|W| is 0.9 and no entry is over 1.2
+## times it; the first column, over the median norm, is scaled down,
+## and med|W| falls to about 0.71, under which 1.2 times clips the 1s.
+I := 2 3 r_eshape 0.9 0.1 0.1 0.9 1.0 1.0
+O1 := (1.2, 1.0) ed:o_1 I
+O2 := (1.2, 1.0) ed:o_1 O1
+"O1: the first pass clips nothing here, it only rescales" k:t_est k:t_rue I m_atch 1.2 ed:c_lip I
+"O1: the median magnitude falls" k:t_est k:t_rue (sx:m_edian r_avel a_bs O1) < sx:m_edian r_avel a_bs I
+"O1: so a second pass clips again: not idempotent" k:t_est k:t_rue 0.1 < O1 u:g_ap O2
+# The first pass, then the second.
+O1
+O2
+
+### repair a model's layer
+(rp, _) := (1, 20.0) fa:e_xtreme m
+q := (kx, 6.0, 2.5) ed:r_epair rp
+"repair: the bias row kept" k:t_est k:t_rue (-1 t_ake kx mo:l_ayer rp) m_atch -1 t_ake kx mo:l_ayer q
+"repair: the other layers kept" k:t_est k:t_rue '& r_/ '{ j -> (j mo:l_ayer rp) m_atch j mo:l_ayer q } e_ach w_here kx != r_ange 3
+"repair: the layer is O1 of its weights" k:t_est k:t_rue ((6.0, 2.5) ed:o_1 kx ed:w_eights rp) m_atch kx ed:w_eights q
+"repair: the extreme weight is gone" k:t_est k:t_rue (ed:r_ho kx ed:w_eights q) <= 6.0

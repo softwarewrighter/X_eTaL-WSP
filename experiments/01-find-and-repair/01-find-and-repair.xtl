@@ -1,0 +1,61 @@
+#!/usr/bin/env xetal
+## 01 Find and repair: for each fault (and none) and six seeds (two per
+## layer of the small model), whether Stage 1's anomaly score names the
+## damaged matrix, and the test accuracy before and after O1 on the
+## matrix it names, at t = 6, 10 and 14 (t_r = 2.5). Stage 1 and O1
+## read no data and no label: the label only scores the line. The
+## accuracies are a report (they read test); nothing chooses on them.
+## Run with "just run-exp 01 01-find-and-repair".
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(X, y) := (ta:m_ix2k @) ta:s_plit 4
+## Test accuracy, to three decimals.
+u:a_cc := { d -> (f_loat f_loor 0.5 + 1000.0 * y mo:a_ccuracy d mo:l_ogits X) / 1000.0 }
+## "yes" for a score over Algorithm S2's 4.0, else "no".
+u:f_lag := { a -> a > 4.0 ? "yes"
+  "no"
+}
+## The layers a label names ("-" for none).
+u:h_it := { l -> 0 = t_ally l ? "-"
+  f_ormat l
+}
+## A score to two decimals (">1e6" past a million).
+u:t_wo := { a -> a > 1e6 ? ">1e6"
+  f_ormat (f_loat f_loor 0.5 + 100.0 * a) / 100.0
+}
+## One line: the fault, the seed, the layer hit, the layer located, its
+## score, flagged (over Algorithm S2's 4.0) or not, the accuracy
+## damaged, then after O1 on the located layer at t = 6, 10, 14.
+u:l_ine := { (name, f_, s) ->
+  '{ @ ->
+    (d, (_, l)) := f_ s
+    (k, a) := ed:l_ocate d
+    b := u:a_cc d
+    o_ne := { t ->
+      r := (k, t, 2.5) ed:r_epair d
+      r m_atch d ? f_ormat b
+      f_ormat u:a_cc r
+    }
+    (24 t_ake name) c_at (6 t_ake f_ormat s) c_at (5 t_ake u:h_it l) c_at (6 t_ake f_ormat k) c_at (10 t_ake u:t_wo a) c_at (6 t_ake u:f_lag a) c_at (8 t_ake f_ormat b) c_at (8 t_ake o_ne 6.0) c_at (8 t_ake o_ne 10.0) c_at o_ne 14.0
+  } []T_RAP '{ e -> []R_ECOVER (24 t_ake name) c_at (6 t_ake f_ormat s) c_at "refused (" c_at ([]E_CODE e) c_at ")" }
+}
+## Every seed of one fault.
+u:f_ault := { (name, f_) -> '{ s -> p_rint! u:l_ine (name, f_, s) } m_ap 1 2 9 10 11 16 }
+# The undamaged model's test accuracy is 0.945; chance is 0.25.
+# O1 is applied to the located layer whether flagged or not (Algorithm
+# S2 applies it only when flagged); a refusal is the fault's own.
+# fault                 seed  hit  found score     flag  damaged t=6     t=10    t=14
+_ := u:f_ault ("none", '{ s -> fa:n_one m })
+_ := u:f_ault ("extreme x10", '{ s -> (s, 10.0) fa:e_xtreme m })
+_ := u:f_ault ("extreme x100", '{ s -> (s, 100.0) fa:e_xtreme m })
+_ := u:f_ault ("bitflip bit 10", '{ s -> (s, 10) fa:b_itFlip m })
+_ := u:f_ault ("bitflip bit 4", '{ s -> (s, 4) fa:b_itFlip m })
+_ := u:f_ault ("row x10", '{ s -> (s, 10.0) fa:r_ow m })
+_ := u:f_ault ("column x10", '{ s -> (s, 10.0) fa:c_olumn m })
+_ := u:f_ault ("prune 40%", '{ s -> (s, 0.4) fa:p_rune m })
+_ := u:f_ault ("prune 65%", '{ s -> (s, 0.65) fa:p_rune m })
+_ := u:f_ault ("spike 3", '{ s -> (s, 3.0) fa:s_pike m })
+_ := u:f_ault ("extreme x10 + row x10", '{ s -> (fa:e_xtreme (s, 10.0), fa:r_ow (s + 10, 10.0)) fa:t_wo m })

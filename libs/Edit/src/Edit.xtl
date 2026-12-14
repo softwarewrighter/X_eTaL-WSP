@@ -1,0 +1,152 @@
+## Edit: Stage 1's static scores and the operators that edit weights
+## in closed form (O1, clip and rescale).
+## Import it with an alias of your choice: "ed:" u_se< "Edit".
+## The reference is libs/Edit/docs/README.md.
+## Names with l: are exported; the others are private to this file.
+##
+## Matrices are in libs/Model's layout: W is din x dout, samples are
+## rows, so the paper's row of W (one output unit's incoming weights)
+## is a column here (docs/paper.md, Conventions). A layer's bias row is
+## never scored or edited (docs/paper.md G15). The paper is v4 of
+## arXiv 2611.34612; Stage 1 and O1 are its Appendix A.
+
+"mo:" u_se< "Model"
+"sx:" u_se< "Statistics"
+
+### Helpers
+
+## a over b, or 0.0 when b is under the skip threshold (docs/paper.md G5).
+h:r_atio := { a b -> b < 1e-12 ? 0.0
+  a / b
+}
+
+## The norms of W's columns: the paper's row norms. Each column is
+## divided by its largest magnitude first, so a weight near the
+## largest Float (an exponent bit flip) gives its norm, not infinity.
+h:n_orms := { W ->
+  s := 'm_ax r_/ a_bs W
+  u := s + f_loat s = 0.0
+  V := W / (s_hape W) r_eshape u
+  u * ('+ r_/ V * V) ^ 0.5
+}
+
+### Scores
+
+## `ed:w_eights k m`: layer k's weights, its bias row dropped.
+## >> "ed:" u_se< "Edit"
+## >> "mo:" u_se< "Model"
+## >> s_hape 2 ed:w_eights 1 mo:i_nit 4 3 2
+## 3 2
+l:w_eights := { k m -> -1 d_rop k mo:l_ayer m }
+
+## `ed:r_ho W`: max|W| / med|W| over all entries (Stage 1, Appendix
+## A); 0.0 when med|W| is under 1e-12, as after pruning past half
+## (docs/paper.md G5; as written it divides by zero).
+## >> "ed:" u_se< "Edit"
+## >> ed:r_ho 2 2 r_eshape 1.0 -2.0 3.0 8.0
+## 3.2
+l:r_ho := { W ->
+  a := r_avel a_bs W
+  ('m_ax r_/ a) h:r_atio sx:m_edian a
+}
+
+## `ed:e_ta W`: the largest column norm over the median column norm:
+## the paper's eta over rows of its W (Stage 1, Appendix A); 0.0 when
+## the median norm is under 1e-12 (G5).
+## >> "ed:" u_se< "Edit"
+## >> ed:e_ta 2 3 r_eshape 3.0 1.0 0.0 4.0 0.0 1.0
+## 5.0
+l:e_ta := { W ->
+  n := h:n_orms W
+  ('m_ax r_/ n) h:r_atio sx:m_edian n
+}
+
+## `ed:s_cores m`: (rho, eta), one of each per layer, in layer order.
+## >> "ed:" u_se< "Edit"
+## >> "mo:" u_se< "Model"
+## >> (r, e) := ed:s_cores 1 mo:i_nit 6 5 4 3
+## >> t_ally r
+## 3
+l:s_cores := { m ->
+  L := r_ange t_ally m
+  ('{ k -> l:r_ho k l:w_eights m } e_ach L, '{ k -> l:e_ta k l:w_eights m } e_ach L)
+}
+
+## `ed:a_nomaly m`: S_anom per layer, max(rho_k / med_j rho_j, eta_k /
+## med_j eta_j), the medians over the model's matrices (Stage 1,
+## Appendix A); a ratio is 0.0 where its median is under 1e-12 (G5).
+## With few matrices the median is itself noisy (G6).
+## >> "ed:" u_se< "Edit"
+## >> "mo:" u_se< "Model"
+## >> t_ally ed:a_nomaly 1 mo:i_nit 6 5 4 3
+## 3
+l:a_nomaly := { m ->
+  (r, e) := l:s_cores m
+  mr := sx:m_edian r
+  me := sx:m_edian e
+  ('{ x -> x h:r_atio mr } e_ach r) m_ax '{ x -> x h:r_atio me } e_ach e
+}
+
+## `ed:l_ocate m`: (k, s): the layer of largest S_anom (the first, on
+## a tie) and its score: Algorithm S2's k* (step 1).
+## >> "ed:" u_se< "Edit"
+## >> "mo:" u_se< "Model"
+## >> (k, _) := ed:l_ocate 1 mo:i_nit 6 5 4 3
+## >> k
+## 1
+l:l_ocate := { m ->
+  s := l:a_nomaly m
+  k := f_irst g_rade 0.0 - s
+  (k, k s_elect s)
+}
+
+### O1, clip and rescale
+
+## `t ed:c_lip W`: W clipped to +-t med|W| entrywise (O1's first part,
+## Table 4, Appendix A): the nearest matrix in that box. W itself when
+## med|W| is under 1e-12 (the paper skips it).
+## >> "ed:" u_se< "Edit"
+## >> 2.0 ed:c_lip 1.0 -1.0 5.0 -9.0 0.5
+## 1.0 -1.0 2.0 -2.0 0.5
+l:c_lip := { t W ->
+  d := sx:m_edian r_avel a_bs W
+  d < 1e-12 ? W
+  b := t * d
+  (0.0 - b) m_ax b m_in W
+}
+
+## `tr ed:r_escale W`: each column (the paper's row) of norm over tr
+## times the median column norm scaled down to that norm (O1's second
+## part, Appendix A); the others are kept exactly. W itself when the
+## median norm is under 1e-12. A structured step, not an optimum.
+## >> "ed:" u_se< "Edit"
+## >> 2.5 ed:r_escale 2 3 r_eshape 6.0 1.0 0.0 8.0 0.0 1.0
+## 1.5 1.0 0.0
+## 2.0 0.0 1.0
+l:r_escale := { tr W ->
+  n := h:n_orms W
+  d := sx:m_edian n
+  d < 1e-12 ? W
+  c := tr * d
+  W * (s_hape W) r_eshape c / n m_ax c
+}
+
+## `(t, tr) ed:o_1 W`: O1: clip at t med|W|, then rescale columns over
+## tr times the median column norm (Table 4, Appendix A; the paper's t
+## in 6, 10, 14 and tr 2.5). Needs no data.
+## >> "ed:" u_se< "Edit"
+## >> (6.0, 2.5) ed:o_1 1.0 1.0 1.0 100.0
+## 1.0 1.0 1.0 6.0
+l:o_1 := { (t, tr) W -> tr l:r_escale t l:c_lip W }
+
+## `(k, t, tr) ed:r_epair m`: the model with O1 applied to layer k's
+## weights, its bias row kept.
+## >> "ed:" u_se< "Edit"
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 4 3 2
+## >> m m_atch (1, 6.0, 2.5) ed:r_epair m
+## 1
+l:r_epair := { (k, t, tr) m ->
+  W := (t, tr) l:o_1 k l:w_eights m
+  (k, W c_at -1 t_ake k mo:l_ayer m) mo:w_ith m
+}

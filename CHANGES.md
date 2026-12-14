@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 `design` a decision recorded, `plan` saga planning and reordering,
 `chore` agentrail bookkeeping (step complete, saga archive).
 
+## 2026-12-14
+
+- 12:05 `feat` libs/Edit and experiment 01 (Saga 1 step 5): Stage 1's static scores (rho, eta, S_anom, the located layer; 0 where a median is under 1e-12, G5) and O1 (clip at t medians, then cap the paper's rows, our columns, at t_r times the median norm). Properties tested: within bounds nothing changes, the clip is the nearest matrix in its box, the clip is idempotent exactly and the rescale to rounding, and O1 as a whole is not idempotent: a built case where the rescale lowers the median and a second pass clips again (G20). Column norms scaled per column, so a bit-10 flip (about 1e307) no longer makes S_anom NaN. Experiment 01 on the small model, six seeds covering every layer and a 20-seed detection sweep: extreme weights, bit-10 flips and row outliers named and flagged every time and repaired to within 2.5 points at t = 6; the undamaged model never flagged and left exactly unchanged at every t; columns and spikes ranked first but rarely over 4.0 (G21); 40% pruning a false trigger in 5 of 20; 65% pruning never flagged. Gaps G4 to G6 and G15 updated. scripts/run-experiment.sh now runs programs from reg/, as the tests do, so relative paths agree. Baselines blessed after reading them.
+
 ## 2026-12-13
 
 - 08:44 `feat` libs/Faults (Saga 1 step 4): seeded, labeled faults with a strength knob: none, one extreme weight, an exponent bit flip (binary64, exact as a power of 2, refusing non-normal results: asks X1), an amplified row or column (the paper's, so our column or row), random unstructured pruning, a rank-1 spectral spike, two at once. Property tests for each (what changed, what did not, same seed same damage). Pruning past half pinned: the median magnitude is exactly 0 and rho as written is error[division-by-zero], eta stays 1.13 (G5). The small model's test accuracy under each fault in the reference; bit 10 is the catastrophic flip, bits 4 to 9 shrink a weight. Gaps G16 to G19 recorded. Baselines blessed after reading them.

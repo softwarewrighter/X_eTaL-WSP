@@ -1,0 +1,33 @@
+#!/usr/bin/env xetal
+## 01 Find and repair, the undamaged model (the false positives): its
+## Stage 1 scores, and what O1 does to each layer at each clip t (with
+## t_r 2.5) and each row cap t_r (with t 14), including settings
+## tighter than the paper's: how many weights change, and the test
+## accuracy (a report; nothing chooses on it). Run with
+## "just run-exp 01 healthy".
+"ed:" u_se< "Edit"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(X, y) := (ta:m_ix2k @) ta:s_plit 4
+## Test accuracy, to three decimals.
+u:a_cc := { d -> (f_loat f_loor 0.5 + 1000.0 * y mo:a_ccuracy d mo:l_ogits X) / 1000.0 }
+## A score to two decimals.
+u:t_wo := { a -> f_ormat (f_loat f_loor 0.5 + 100.0 * a) / 100.0 }
+# rho, eta and S_anom per layer (16x32, 32x32, 32x4 weights).
+(r, e) := ed:s_cores m
+u:t_wo r
+u:t_wo e
+u:t_wo ed:a_nomaly m
+## One line: the layer, t, t_r, the weights O1 changes, the accuracy.
+u:l_ine := { (k, t, tr) ->
+  q := (k, t, tr) ed:r_epair m
+  c := '+ r_/ r_avel (k ed:w_eights m) != k ed:w_eights q
+  h := (7 t_ake f_ormat k) c_at (7 t_ake f_ormat t) c_at (7 t_ake f_ormat tr) c_at 9 t_ake f_ormat c
+  c = 0 ? h c_at "0.945 (unchanged)"
+  h c_at f_ormat u:a_cc q
+}
+# The undamaged model's test accuracy is 0.945.
+# layer  t      t_r    changed  accuracy
+_ := '{ k -> '{ t -> p_rint! u:l_ine (k, t, 2.5) } m_ap 2.0 3.0 4.0 5.0 6.0 10.0 14.0 } m_ap 1 2 3
+_ := '{ k -> '{ tr -> p_rint! u:l_ine (k, 14.0, tr) } m_ap 1.0 1.1 1.25 1.5 2.0 } m_ap 1 2 3

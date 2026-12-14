@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+## The small model (models/mix2k): its Stage 1 scores undamaged, then
+## with one weight 100 times its layer's largest: the anomaly score
+## names the layer, O1 repairs it, and a second O1 changes nothing.
+## Run with "just demo-lib Edit repair".
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(X, y) := (ta:m_ix2k @) ta:s_plit 4
+# Undamaged: rho and eta per layer, S_anom, the layer it names, the
+# test accuracy.
+ed:s_cores m
+ed:a_nomaly m
+ed:l_ocate m
+y mo:a_ccuracy m mo:l_ogits X
+# Damaged: S_anom, the layer named and its score, the accuracy.
+(d, _) := (2, 100.0) fa:e_xtreme m
+ed:a_nomaly d
+(k, s) := ed:l_ocate d
+k
+s
+y mo:a_ccuracy d mo:l_ogits X
+# After O1 (t 6, t_r 2.5) on that layer: S_anom and the accuracy.
+q := (k, 6.0, 2.5) ed:r_epair d
+ed:a_nomaly q
+y mo:a_ccuracy q mo:l_ogits X
+# A second O1 changes nothing.
+q m_atch (k, 6.0, 2.5) ed:r_epair q

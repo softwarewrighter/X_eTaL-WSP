@@ -167,7 +167,7 @@ it (O1), verify on held-out data, and leave a healthy network alone.
 | 2 | paper | `docs/paper.md`: v4's equations, constants, gaps and our choices, mapped to code |
 | 3 | model | `libs/Model`: an MLP as data, forward with every layer's input, FPE; the small model and its data (`libs/Tasks`, `models/mix2k`) |
 | 4 | faults | `libs/Faults`: seeded, labeled damage, including none (done: the small model's accuracy under each in its reference) |
-| 5 | o1 | `libs/Edit` (Stage 1's static scores, O1), experiment 01: find and repair; false positives |
+| 5 | o1 | `libs/Edit` (Stage 1's static scores, O1), experiment 01: find and repair; false positives (done: extreme weights, bit flips and rows found and repaired, no false positive on the undamaged model; columns and spikes ranked first but under the 4.0 threshold; 40% pruning a false trigger) |
 | 6 | verify | `libs/Verify` (Stage 4), experiment 02: what the gate catches and what it costs |
 | 7 | model-50k | the 50K model trained and recorded; experiment 01 and 02 on it; the report |
 
@@ -240,7 +240,13 @@ reasoning-from-scratch.
 - **Pruning makes the median zero.** With over half a matrix's weights
   zero, `med|W|` is 0 and rho is infinite, so S2's anomaly score is
   undefined there. The paper skips O1 when the median is under 1e-12;
-  what its router scores is unsaid. Settled in step faults or o1.
+  what its router scores is unsaid. Settled in o1: rho and eta are 0
+  there (G5), so a pruned layer is never flagged by them.
+- **Pruning under half raises rho.** At 40% the median falls and the
+  pruned layer passes 4.0 in 5 of 20 seeds (experiment 01): O1 is sent
+  to a fault it cannot fix. Stage 4 must catch it (step verify).
+- **Ranking is not the threshold.** Column and spike faults are ranked
+  first but rarely pass 4.0 (experiment 01, G21).
 - **S2's anomaly score divides by the median over matrices.** With four
   matrices, not hundreds, that median is itself noisy, and a 4.0
   threshold may not transfer.

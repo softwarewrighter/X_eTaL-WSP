@@ -1,0 +1,10 @@
+l:w_eights : Int -> Box a -> a
+l:r_ho : Float -> Float
+l:e_ta : Float -> Float
+l:s_cores : Box Float -> (Float, Float)
+l:a_nomaly : Box Float -> Float
+l:l_ocate : Box Float -> (Int, Float)
+l:c_lip : Float -> Float -> Float
+l:r_escale : Float -> Float -> Float
+l:o_1 : (Float, Float) -> Float -> Float
+l:r_epair : (Int, Float, Float) -> Box Float -> Box Float

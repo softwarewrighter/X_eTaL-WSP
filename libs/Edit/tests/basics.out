@@ -1,0 +1,42 @@
+ok: rho: max over median magnitude
+ok: eta: largest over median column norm
+ok: rho: a scale does not change it
+ok: rho: 0 when over half the entries are 0 (G5)
+ok: eta: 0 when over half the columns are 0 (G5)
+ok: eta: 0 for a zero matrix
+ok: eta: a weight near the largest Float gives its norm, not infinity
+ok: scores: one rho and one eta per layer
+ok: scores: rho is at least 1, eta too
+ok: anomaly: an extreme weight's layer is located
+ok: anomaly: and scores over 4.0
+ok: anomaly: a layer pruned past half scores rho 0, not an error
+ok: anomaly: one per layer
+ok: clip: within the box, W exactly
+ok: clip: inside +-t med|W|
+ok: clip: idempotent, exactly (the median does not move)
+ok: clip: entries inside the box are kept exactly
+ok: clip: the nearest matrix in the box (20 random rivals)
+ok: clip: skipped when med|W| is under 1e-12
+ok: rescale: within bounds, W exactly
+ok: rescale: no column over tr times the median norm
+ok: rescale: columns within it are kept exactly
+ok: rescale: a scaled column keeps its direction
+ok: rescale: idempotent, to rounding
+ok: rescale: skipped when the median norm is under 1e-12
+ok: O1: within bounds, nothing changes
+ok: O1: the clip, then the rescale
+ok: O1: idempotent to rounding on an extreme weight, t = 6
+ok: O1: on a row outlier, t = 6
+ok: O1: on a column outlier, t = 10
+ok: O1: on a spike, t = 14
+ok: O1: the first pass clips nothing here, it only rescales
+ok: O1: the median magnitude falls
+ok: O1: so a second pass clips again: not idempotent
+0.7106335201775946 0.1 0.1
+0.7106335201775946 1.0 1.0
+0.6071243694664212                0.1                0.1
+0.6071243694664212 0.8527602242131135 0.8527602242131135
+ok: repair: the bias row kept
+ok: repair: the other layers kept
+ok: repair: the layer is O1 of its weights
+ok: repair: the extreme weight is gone

@@ -279,9 +279,9 @@ that depends on one sweeps it or says why not.
 | G1 | `z_min` is a range | 1.0 (the strict end); experiment 02 runs both ends | verify |
 | G2 | `eps_ret` 0.03 to 0.05: points (tiny) or a fraction (3 to 5 points)? The gains are in points | both readings run in experiment 02; the choice recorded there | verify |
 | G3 | `e` in `z = dbar/(SE + e)` unstated; with no variance, z is huge | `e = 1e-9`; a zero-variance positive gain passes, and the test pins it | verify |
-| G4 | which of `t` = 6, 10, 14 | the three as a candidate grid chosen on `D_val` (Stage 4 allows a finite grid); experiment 01 reports each | o1 |
-| G5 | `med|W| = 0` (over half the weights zero, as after pruning): `rho` infinite | `rho_k := 0` when `med|W_k| < 1e-12`, consistent with O1 skipping that matrix | faults (as written it is error[division-by-zero]: libs/Faults tests/pruned), o1 |
-| G6 | `S_anom`'s medians over matrices: with 4 matrices the median is itself noisy | as written; experiment 01 measures false positives on undamaged models | o1 |
+| G4 | which of `t` = 6, 10, 14 | the three as a candidate grid chosen on `D_val` (Stage 4 allows a finite grid); experiment 01 reports each: on the small model `t = 6` repairs best (an extreme weight on the output layer: 0.920, 0.877, 0.824) and leaves the undamaged model unchanged at all three | o1 (reported), verify (chosen) |
+| G5 | `med|W| = 0` (over half the weights zero, as after pruning): `rho` infinite | `rho_k := 0` when `med|W_k| < 1e-12`, consistent with O1 skipping that matrix | faults (as written it is error[division-by-zero]: libs/Faults tests/pruned), o1 (`ed:r_ho`, `ed:e_ta`; experiment 01: 65% pruning is then never flagged, as O1 abstains in Table S4a) |
+| G6 | `S_anom`'s medians over matrices: with 4 matrices the median is itself noisy | as written; experiment 01: the undamaged small model (three matrices) scores 1.25, never flagged; 40% pruning is flagged in 5 of 20 seeds, a false trigger | o1 |
 | G7 | per-sample gain `d_i` for a classifier | correctness of the edited minus the original (-1, 0, 1); loss difference reported beside it | verify |
 | G8 | `M_ref` in Algorithm S2 | the undamaged model's recorded validation metric, given to the router as reference data | compiler |
 | G9 | "readout features" for `S_shift` and O3; "top-SNR block" for O2 | the input of the last layer; O2 on the layer of largest `S_Fisher` | compiler |
@@ -290,11 +290,13 @@ that depends on one sweeps it or says why not.
 | G12 | `k_keep`, the protected rank | the smallest k holding 99% of the reference energy; swept | subspace |
 | G13 | ridge constant `c` | 0.05 (Eq. 10's); swept | o4 |
 | G14 | the R5 ("escalate") gate in Table S24d is not in Algorithm S2 | Algorithm S2 as written, plus `rho_span > 0.70` as a separate gate, reported apart | scope |
-| G15 | O1 on biases | never: biases are not 2-D | o1 |
+| G15 | O1 on biases | never: biases are not 2-D | o1 (`ed:r_epair` keeps the bias row) |
 | G16 | the bit flip: which format, which bit, how many | binary64 (X_eTaL's Float), one weight, an exponent bit chosen by the experiment (bit 10 the catastrophic one); flips leaving a non-normal number refused; the paper's FLUX case is 192 flips to about +-65, a 16-bit format | faults (libs/Faults) |
 | G17 | "unstructured pruning": random or by magnitude, which layer | random positions, one layer, biases kept (magnitude pruning of 65% barely hurts, and the paper's 98.33 to 73.17 suggests random) | faults |
 | G18 | the "row scale outlier" factor; an extreme weight's size | strength knobs: row or column times s, a weight at s times its layer's largest; swept (libs/Faults table) | faults, o1 |
 | G19 | the "bounded low-rank spectral spike" (Table S24d) | rank 1, size s times the layer's Frobenius norm, random unit directions | faults |
+| G20 | O1 applied once or to a fixed point: the row cap can lower `med|W|`, so a second pass may clip again (libs/Edit tests/basics builds a case) | once, as written; at the paper's settings on the tested faults a second pass changes nothing beyond rounding | o1 |
+| G21 | Algorithm S2 applies O1 to `k*` only when S_anom passes 4.0; ranking and threshold can disagree | the threshold as written; experiment 01 reports both, and O1 on `k*` regardless: column and spike faults are ranked first but rarely pass 4.0 | o1, compiler |
 
 ## Comparable results, and why ours differ
 
@@ -341,7 +343,7 @@ Filled in as steps land.
 | ---- | --------- | ---- |
 | layer inputs, FPE, per-example loss | Saga 1 model (done) | `libs/Model` (`mo:t_race`, `mo:l_osses`); data `libs/Tasks` |
 | faults | Saga 1 faults (done) | `libs/Faults` |
-| Stage 1 static scores, O1 | Saga 1 o1 | `libs/Edit` |
+| Stage 1 static scores, O1 | Saga 1 o1 (done) | `libs/Edit` (`ed:s_cores`, `ed:a_nomaly`, `ed:l_ocate`, `ed:o_1`, `ed:r_epair`); experiment 01 |
 | Stage 4 | Saga 1 verify | `libs/Verify` |
 | O4, Eq. 3 to 5, 10, Proposition 3 | Saga 2 o4, o4-protected, continual, merge | `libs/Edit` |
 | O3 | Saga 2 o3 | `libs/Edit` |

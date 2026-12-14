@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../healthy.xtl"
+exit_code = 0
