@@ -1,0 +1,14 @@
+O1 on extreme x100 (seed 2, layer 3)  kept       47.27   21.07     43.75   yes     yes     yes     47.36
+O1 on extreme x100 (seed 9, layer 1)  kept       22.85   12.04     25.39   yes     yes     yes     22.27
+O1 on a bit-10 flip (seed 11)         kept       36.72   17.22     30.86   yes     yes     yes     33.3
+O1 on row x10 (seed 16)               kept       11.13   7.19      12.89   yes     yes     yes     13.48
+O1 on column x10 (seed 1)             kept       7.23    6.13      7.42    yes     yes     yes     8.4
+O1 on extreme x10 (seed 1), small     kept       1.17    2.13      1.56    yes     yes     yes     0.39
+O1 on the undamaged model             gain       0.0     0.0       0.0     no      no      no      0.0
+a bit-4 flip as an edit (seed 1)      gain       0.0     0.0       0.0     no      no      no      0.0
+a spike of 0.15 as an edit (seed 7)   gain       -0.39   -1.0      -1.17   no      no      no      0.1
+O1 on prune 40% (seed 11)             gain       -3.12   -3.05     -3.12   no      no      no      -4.0
+O1 at t 2 on the undamaged model      gain       -0.78   -1.27     -1.17   no      no      no      -0.59
+row x3 as an edit (seed 1)            gain       -0.39   -0.63     0.39    no      no      no      -0.2
+undoing a repair (seed 2)             gain       -47.27  -21.07    -43.75  no      no      no      -47.36
+a bit-10 flip as an edit (seed 11)    non-finite 

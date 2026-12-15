@@ -1,0 +1,122 @@
+## Verify: Stage 4: keep an edit only if it gains on held-out data,
+## else roll back to the original.
+## Import it with an alias of your choice: "ve:" u_se< "Verify".
+## The reference is libs/Verify/docs/README.md.
+## Names with l: are exported; the others are private to this file.
+##
+## Stage 4 (v4 of arXiv 2611.34612, section 3 and Algorithm S2): keep
+## the edit iff on the validation set the mean per-example gain is at
+## least tau_gain, z = mean / (SE + e) is at least z_min, and the
+## retention change is at least -eps_ret; otherwise return the
+## original. Gains and retention are in points (100 per example; G7),
+## e is 1e-9 (G3). A setting is (tau_gain, z_min, eps_ret), all three
+## in those units: the paper's O1 setting is (1.0, 1.0, 3.0) with
+## eps_ret read as a fraction of accuracy, (1.0, 1.0, 0.03) read as
+## points (G1, G2). The validation set is never test (W7).
+
+"mo:" u_se< "Model"
+
+### Gains and the decision
+
+## `(y, zo) ve:g_ains ze`: per-example gains in points of logits ze
+## over logits zo, labels y: 100 where the edit fixes an example, -100
+## where it breaks one, 0 otherwise (docs/paper.md G7).
+## >> "ve:" u_se< "Verify"
+## >> (1 2, 2 2 r_eshape 0.0 1.0 1.0 0.0) ve:g_ains 2 2 r_eshape 1.0 0.0 1.0 0.0
+## 100.0 0.0
+l:g_ains := { (y, zo) ze -> 100.0 * (y mo:c_orrect ze) - y mo:c_orrect zo }
+
+## `(tau, zmin, eps) ve:d_ecide (d, r)`: Stage 4's decision on gains d
+## (points) and a retention change r (points): (keep, reason, numbers),
+## keep 1 or 0, the reason the first check failed ("empty", "too few"
+## for one example, "gain", "z", "retention") or "kept", and the
+## numbers mean, SE (the sample sd over root n), z, r, n, and 0 (the
+## FPE, which ve:v_erify fills in). With no variance a positive mean
+## gives z = mean / 1e-9, and passes (G3).
+## >> "ve:" u_se< "Verify"
+## >> (_, why, _) := (1.0, 1.0, 3.0) ve:d_ecide (100.0 0.0 100.0 0.0, 0.0)
+## >> why
+## kept
+l:d_ecide := { (tau, zmin, eps) (d, r) ->
+  n := t_ally d
+  n = 0 ? (0, "empty", 6 r_eshape 0.0)
+  b := ('+ r_/ d) / f_loat n
+  n = 1 ? (0, "too few", b c_at 0.0 0.0 c_at r c_at 1.0 0.0)
+  se := ((('+ r_/ (d - b) ^ 2.0) / f_loat n - 1) / f_loat n) ^ 0.5
+  z := b / se + 1e-9
+  v := b c_at se c_at z c_at r c_at (f_loat n) c_at 0.0
+  b < tau ? (0, "gain", v)
+  z < zmin ? (0, "z", v)
+  r < 0.0 - eps ? (0, "retention", v)
+  (1, "kept", v)
+}
+
+### Verify a model
+
+## Whether every logit is finite (x - x is NaN for an infinity or NaN).
+h:f_inite := { z -> '& r_/ r_avel (z - z) = 0.0 }
+
+## Logits of m on X, or a single 0 when X has no rows.
+h:l_ogitsOr := { m X -> 0 = f_irst s_hape X ? 1 1 r_eshape 0.0
+  m mo:l_ogits X
+}
+
+## The change of accuracy (points) of e over o on (X, y); 0 if empty.
+h:r_etain := { (o, ze, X, y) -> 0 = t_ally y ? 0.0
+  100.0 * (y mo:a_ccuracy ze) - y mo:a_ccuracy o mo:l_ogits X
+}
+
+## A decision with its FPE (the sixth number) set.
+h:c_ost := { f (k, r, v) -> (k, r, (5 t_ake v) c_at f) }
+
+## `(setting, (Xv, yv), (Xr, yr)) ve:v_erify (o, e)`: Stage 4 on the
+## original model o and the edited e: gains on the validation set,
+## retention as the change of accuracy (points) on the retention set
+## (no retention check when it is empty), and (model, decision): e if
+## kept, else o. An empty validation set runs nothing ("empty"); an
+## edited model with a non-finite logit on either set is rolled back
+## ("non-finite"). The FPE is one forward pass of each model over each
+## set.
+## >> "ve:" u_se< "Verify"
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 2 3 2
+## >> X := 2 2 r_eshape 1.0 0.0 0.0 1.0
+## >> (_, (_, why, _)) := ((1.0, 1.0, 3.0), (X, 1 2), (X, 1 2)) ve:v_erify (m, m)
+## >> why
+## gain
+l:v_erify := { (s, (Xv, yv), (Xr, yr)) (o, e) ->
+  0 = t_ally yv ? (o, (0, "empty", 6 r_eshape 0.0))
+  f := 2.0 * f_loat (t_ally yv) + t_ally yr
+  ze := e mo:l_ogits Xv
+  zr := e h:l_ogitsOr Xr
+  n_ot (h:f_inite ze) & h:f_inite zr ? (o, (0, "non-finite", (5 r_eshape 0.0) c_at f))
+  d := (yv, o mo:l_ogits Xv) l:g_ains ze
+  r := h:r_etain (o, zr, Xr, yr)
+  D := f h:c_ost s l:d_ecide (d, r)
+  (k, _, _) := D
+  k = 1 ? (e, D)
+  (o, D)
+}
+
+## `(setting, val, ret) ve:c_hoose (o, cs)`: choose among a finite grid
+## of candidates cs (a vector of boxed models) by mean gain on the validation set
+## (the first, on a tie), then Stage 4 on the one chosen (the paper
+## allows such a grid on D_val, never as the solver):
+## (model, decision, index). The FPE adds a pass of the original and
+## of every candidate over the validation set.
+## >> "ve:" u_se< "Verify"
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 2 3 2
+## >> X := 2 2 r_eshape 1.0 0.0 0.0 1.0
+## >> (_, _, i) := ((1.0, 1.0, 3.0), (X, 1 2), (X, 1 2)) ve:c_hoose (m, (e_nclose m) c_at e_nclose m)
+## >> i
+## 1
+l:c_hoose := { (s, (Xv, yv), r) (o, cs) ->
+  zo := o mo:l_ogits Xv
+  g := '{ c -> '+ r_/ (yv, zo) l:g_ains (d_isclose c) mo:l_ogits Xv } e_ach cs
+  i := f_irst g_rade 0.0 - g
+  (m, D) := (s, (Xv, yv), r) l:v_erify (o, d_isclose i s_elect cs)
+  (k, w, v) := D
+  F := (6 s_elect v) + (1.0 + f_loat t_ally cs) * f_loat t_ally yv
+  (m, (k, w, (5 t_ake v) c_at F), i)
+}

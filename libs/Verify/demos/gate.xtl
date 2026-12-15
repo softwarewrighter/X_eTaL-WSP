@@ -1,0 +1,27 @@
+#!/usr/bin/env xetal
+## Stage 4 on the small model (models/mix2k): a repair is kept, undoing
+## it is rolled back, and a do-nothing edit is rolled back with the
+## model returned as it was. Validation is split 3 (512 examples),
+## retention split 2 (256). Run with "just demo-lib Verify gate".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+val := (ta:m_ix2k @) ta:s_plit 3
+ret := (ta:m_ix2k @) ta:s_plit 2
+s := (1.0, 1.0, 3.0)
+(d, _) := (2, 100.0) fa:e_xtreme m
+(k, _) := ed:l_ocate d
+e := (k, 6.0, 2.5) ed:r_epair d
+# The repair: (keep, reason, mean gain, SE, z, retention, n, FPE).
+(_, D1) := (s, val, ret) ve:v_erify (d, e)
+D1
+# Undoing it.
+(_, D2) := (s, val, ret) ve:v_erify (e, d)
+D2
+# An edit that changes nothing, and whether the model is the same.
+(q, D3) := (s, val, ret) ve:v_erify (m, (1, 6.0, 2.5) ed:r_epair m)
+D3
+q m_atch m

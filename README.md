@@ -64,10 +64,10 @@ How this fits with the repositories it builds on:
 
 ## Status
 
-**Under way: Stage 1 and O1 in place.** The specification is
+**Under way: the repair loop (Stage 1, O1, Stage 4) in place.** The specification is
 [`docs/paper.md`](docs/paper.md), the plan [`docs/plan.md`](docs/plan.md).
 In place: the model as a value with every layer's input and its FPE
-([`libs/Model`](libs/Model/README.md)), seeded faults ([`libs/Faults`](libs/Faults/README.md)), Stage 1's scores and O1 ([`libs/Edit`](libs/Edit/README.md)) with their first study ([experiment 01](experiments/01-find-and-repair/README.md): extreme weights, bit flips and outlier rows found and repaired with no data, and no change to the undamaged model), generated tasks in four disjoint
+([`libs/Model`](libs/Model/README.md)), seeded faults ([`libs/Faults`](libs/Faults/README.md)), Stage 1's scores and O1 ([`libs/Edit`](libs/Edit/README.md)) with their first study ([experiment 01](experiments/01-find-and-repair/README.md): extreme weights, bit flips and outlier rows found and repaired with no data, and no change to the undamaged model), Stage 4 ([`libs/Verify`](libs/Verify/README.md), [experiment 02](experiments/02-keep-or-roll-back/README.md): edits kept only if they gain on held-out data, what that misses on small sets and how choosing on it misleads), generated tasks in four disjoint
 splits ([`libs/Tasks`](libs/Tasks/README.md)), and the small model,
 [`models/mix2k`](models/mix2k/README.md) (1,732 numbers, 94.5% on test
 where a linear model gets 75.6% on validation).

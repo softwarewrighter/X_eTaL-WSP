@@ -1,0 +1,35 @@
+ok: gains: 100 points per example fixed, -100 per example broken
+ok: decide: a clear gain is kept
+ok: decide: reason kept
+ok: decide: the mean gain
+ok: decide: SE is the sample sd over root n
+ok: decide: n recorded
+ok: decide: no gain, rolled back for gain
+ok: decide: a loss, rolled back for gain
+ok: decide: under tau_gain, rolled back
+ok: decide: a retention loss over eps, rolled back
+ok: decide: a retention loss within eps, kept
+ok: decide: eps read as points (0.03), the same loss is rolled back (G2)
+ok: z: about 1.68
+ok: z: passes z_min 1.0
+ok: z: fails z_min 2.0
+ok: z: under 0.5, rolled back at z_min 0.5
+ok: z: and at z_min 1.0
+ok: z: about 0.82, kept at z_min 0.5
+ok: z: rolled back at z_min 1.0
+ok: no variance: every example fixed, z huge, kept (G3)
+ok: no variance: z is the mean over 1e-9
+ok: empty: rolled back, not an error
+ok: one example: too few for an SE, rolled back
+ok: verify: a repair is kept
+ok: verify: and the edited model returned
+ok: verify: FPE, both models on both sets
+ok: verify: undoing it is rolled back
+ok: verify: and the original returned
+ok: verify: an edit that changes nothing is rolled back for gain
+ok: verify: the model comes back identical
+ok: verify: a non-finite output is rolled back
+ok: verify: the original returned
+ok: verify: an empty validation set is rolled back
+ok: verify: the original returned
+ok: verify: and nothing run (0 FPE)

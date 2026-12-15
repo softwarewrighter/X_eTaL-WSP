@@ -1,0 +1,4 @@
+l:g_ains : (Num a, Num b) => (Int, a) -> b -> Float
+l:d_ecide : Num a => (Float, Float, Float) -> (Float, Float) -> (a, Char, Float)
+l:v_erify : Num a => ((Float, Float, Float), (Float, Int), (Float, Int)) -> (Box Float, Box Float) -> (Box Float, (a, Char, Float))
+l:c_hoose : Num a => ((Float, Float, Float), (Float, Int), (Float, Int)) -> (Box Float, Box (Box Float)) -> (Box Float, (a, Char, Float), Int)

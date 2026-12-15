@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../optimism.xtl"
+exit_code = 0

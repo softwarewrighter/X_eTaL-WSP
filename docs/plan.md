@@ -168,7 +168,7 @@ it (O1), verify on held-out data, and leave a healthy network alone.
 | 3 | model | `libs/Model`: an MLP as data, forward with every layer's input, FPE; the small model and its data (`libs/Tasks`, `models/mix2k`) |
 | 4 | faults | `libs/Faults`: seeded, labeled damage, including none (done: the small model's accuracy under each in its reference) |
 | 5 | o1 | `libs/Edit` (Stage 1's static scores, O1), experiment 01: find and repair; false positives (done: extreme weights, bit flips and rows found and repaired, no false positive on the undamaged model; columns and spikes ranked first but under the 4.0 threshold; 40% pruning a false trigger) |
-| 6 | verify | `libs/Verify` (Stage 4), experiment 02: what the gate catches and what it costs |
+| 6 | verify | `libs/Verify` (Stage 4), experiment 02: what the gate catches and what it costs (done: every good edit kept and every other rolled back at 512 examples; a 1-point repair lost below about 128; best-of-16 choosing passes a do-nothing edit 7 in 20 at 128; the whole loop repairs and returns the undamaged model identical) |
 | 7 | model-50k | the 50K model trained and recorded; experiment 01 and 02 on it; the report |
 
 Done when a hidden fault in the 50K network is found, repaired and
@@ -254,6 +254,8 @@ reasoning-from-scratch.
   heavy-tailed but healthy weights, hence the no-fault condition in
   every experiment.
 - **The gate can be fooled by its own data**: choosing among candidates
-  on validation inflates the gain measured there (W7).
+  on validation inflates the gain measured there (W7). Measured in
+  experiment 02: the best of 16 near-null edits shows +1.1 points at
+  128 examples and passes the gate 7 times in 20 (G23).
 - **Algorithm S2 and the faults share a vocabulary**, as the paper says
   of its own benchmark; hence the unseen faults of Saga 3.

@@ -276,13 +276,13 @@ that depends on one sweeps it or says why not.
 
 | Id | Gap | Our choice | Settled in |
 | -- | --- | ---------- | ---------- |
-| G1 | `z_min` is a range | 1.0 (the strict end); experiment 02 runs both ends | verify |
-| G2 | `eps_ret` 0.03 to 0.05: points (tiny) or a fraction (3 to 5 points)? The gains are in points | both readings run in experiment 02; the choice recorded there | verify |
-| G3 | `e` in `z = dbar/(SE + e)` unstated; with no variance, z is huge | `e = 1e-9`; a zero-variance positive gain passes, and the test pins it | verify |
+| G1 | `z_min` is a range | 1.0 (the strict end); experiment 02 runs both ends: the same decisions at 512 validation examples; at 16 to 64, 0.5 lets one or two in 20 small harmful edits through and 1.0 none | verify (done) |
+| G2 | `eps_ret` 0.03 to 0.05: points (tiny) or a fraction (3 to 5 points)? The gains are in points | a fraction of accuracy: 3 points (`(1.0, 1.0, 3.0)`); points (0.03) run beside it. With retention from the same distribution as validation the two never differ on experiment 02's edits (tests/basics tells them apart); revisited where retention is a different task (experiment 04) | verify (chosen), o4-protected |
+| G3 | `e` in `z = dbar/(SE + e)` unstated; with no variance, z is huge | `e = 1e-9`; a zero-variance positive gain passes, and the test pins it (libs/Verify tests/basics) | verify (done) |
 | G4 | which of `t` = 6, 10, 14 | the three as a candidate grid chosen on `D_val` (Stage 4 allows a finite grid); experiment 01 reports each: on the small model `t = 6` repairs best (an extreme weight on the output layer: 0.920, 0.877, 0.824) and leaves the undamaged model unchanged at all three | o1 (reported), verify (chosen) |
 | G5 | `med|W| = 0` (over half the weights zero, as after pruning): `rho` infinite | `rho_k := 0` when `med|W_k| < 1e-12`, consistent with O1 skipping that matrix | faults (as written it is error[division-by-zero]: libs/Faults tests/pruned), o1 (`ed:r_ho`, `ed:e_ta`; experiment 01: 65% pruning is then never flagged, as O1 abstains in Table S4a) |
 | G6 | `S_anom`'s medians over matrices: with 4 matrices the median is itself noisy | as written; experiment 01: the undamaged small model (three matrices) scores 1.25, never flagged; 40% pruning is flagged in 5 of 20 seeds, a false trigger | o1 |
-| G7 | per-sample gain `d_i` for a classifier | correctness of the edited minus the original (-1, 0, 1); loss difference reported beside it | verify |
+| G7 | per-sample gain `d_i` for a classifier | correctness of the edited minus the original, in points (-100, 0, 100); the loss difference is not yet reported | verify (done) |
 | G8 | `M_ref` in Algorithm S2 | the undamaged model's recorded validation metric, given to the router as reference data | compiler |
 | G9 | "readout features" for `S_shift` and O3; "top-SNR block" for O2 | the input of the last layer; O2 on the layer of largest `S_Fisher` | compiler |
 | G10 | O3's `e` | 1e-5 | o3 |
@@ -297,6 +297,8 @@ that depends on one sweeps it or says why not.
 | G19 | the "bounded low-rank spectral spike" (Table S24d) | rank 1, size s times the layer's Frobenius norm, random unit directions | faults |
 | G20 | O1 applied once or to a fixed point: the row cap can lower `med|W|`, so a second pass may clip again (libs/Edit tests/basics builds a case) | once, as written; at the paper's settings on the tested faults a second pass changes nothing beyond rounding | o1 |
 | G21 | Algorithm S2 applies O1 to `k*` only when S_anom passes 4.0; ranking and threshold can disagree | the threshold as written; experiment 01 reports both, and O1 on `k*` regardless: column and spike faults are ranked first but rarely pass 4.0 | o1, compiler |
+| G22 | the retention set of Stage 4 for a repair (none is named) | the diagnostic split (disjoint from validation and test); an empty one means no check | verify |
+| G23 | choosing among a grid on `D_val` and gating on the same `D_val` | as the paper allows (`ve:c_hoose`); experiment 02 measures the optimism: best of 16 near-null edits passes 7 in 20 at 128 examples | verify |
 
 ## Comparable results, and why ours differ
 
@@ -344,7 +346,7 @@ Filled in as steps land.
 | layer inputs, FPE, per-example loss | Saga 1 model (done) | `libs/Model` (`mo:t_race`, `mo:l_osses`); data `libs/Tasks` |
 | faults | Saga 1 faults (done) | `libs/Faults` |
 | Stage 1 static scores, O1 | Saga 1 o1 (done) | `libs/Edit` (`ed:s_cores`, `ed:a_nomaly`, `ed:l_ocate`, `ed:o_1`, `ed:r_epair`); experiment 01 |
-| Stage 4 | Saga 1 verify | `libs/Verify` |
+| Stage 4 | Saga 1 verify (done) | `libs/Verify` (`ve:v_erify`, `ve:c_hoose`); experiment 02 |
 | O4, Eq. 3 to 5, 10, Proposition 3 | Saga 2 o4, o4-protected, continual, merge | `libs/Edit` |
 | O3 | Saga 2 o3 | `libs/Edit` |
 | Eq. 1, PFG, excision | Saga 2 subspace | `libs/Subspace` |

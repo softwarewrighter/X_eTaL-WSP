@@ -1,0 +1,53 @@
+#!/usr/bin/env xetal
+## 02 Keep or roll back, the optimism of choosing on validation: 16
+## candidate edits of the undamaged model (a rank-1 spike of 0.15,
+## seeds 1 to 16), whose gains on test lie within about a point of 0.
+## Choose the best of K by mean gain on a validation subset of n
+## examples, then Stage 4 on the same subset (as ve:c_hoose does);
+## over 20 trials (a random subset and a random K of the 16), the mean
+## validation gain of the one chosen, its mean test gain, how often it
+## is kept, and how often it is kept and loses on test. Gains in points.
+## Run with "just run-exp 02 optimism".
+"ve:" u_se< "Verify"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(Xv, yv) := (ta:m_ix2k @) ta:s_plit 3
+(Xr, yr) := (ta:m_ix2k @) ta:s_plit 2
+(Xt, yt) := (ta:m_ix2k @) ta:s_plit 4
+## The candidates.
+C := '{ s ->
+  (d, _) := (s, 0.15) fa:s_pike m
+  d
+} m_ap r_ange 16
+## Per-example validation gains, one row per candidate; retention and
+## test gains (points), one per candidate.
+zv := m mo:l_ogits Xv
+G := m_ix '{ c -> (yv, zv) ve:g_ains (d_isclose c) mo:l_ogits Xv } m_ap C
+ar := yr mo:a_ccuracy m mo:l_ogits Xr
+R := '{ c -> 100.0 * (yr mo:a_ccuracy (d_isclose c) mo:l_ogits Xr) - ar } e_ach C
+at := yt mo:a_ccuracy m mo:l_ogits Xt
+T := '{ c -> 100.0 * (yt mo:a_ccuracy (d_isclose c) mo:l_ogits Xt) - at } e_ach C
+# The 16 candidates' test gains (points), and their mean.
+(f_loat f_loor 0.5 + 100.0 * T) / 100.0
+('+ r_/ T) / 16.0
+## A number to two decimals.
+u:t_wo := { a -> f_ormat (f_loat f_loor 0.5 + 100.0 * a) / 100.0 }
+## One trial j: (val gain, test gain, kept, kept and losing on test).
+u:t_rial := { (n, K, j) ->
+  S := n t_ake g_rade 5 ta:u_niform (j * 1000) + r_ange 512
+  P := K t_ake g_rade 5 ta:u_niform 500000 + (j * 100) + r_ange 16
+  v := '{ c -> ('+ r_/ S s_elect c s_elect G) / f_loat n } e_ach P
+  b := (f_irst g_rade 0.0 - v) s_elect P
+  (k, _, _) := (1.0, 1.0, 3.0) ve:d_ecide (S s_elect b s_elect G, b s_elect R)
+  ((f_irst g_rade 0.0 - v) s_elect v) c_at (b s_elect T) c_at (f_loat k) c_at f_loat k * (b s_elect T) < 0.0
+}
+## One line: n, K, then the means and counts over 20 trials.
+u:l_ine := { (n, K) ->
+  A := m_ix '{ j -> u:t_rial (n, K, j) } m_ap r_ange 20
+  s := '+ r_/ A
+  (6 t_ake f_ormat n) c_at (5 t_ake f_ormat K) c_at (10 t_ake u:t_wo (1 s_elect s) / 20.0) c_at (10 t_ake u:t_wo (2 s_elect s) / 20.0) c_at (8 t_ake f_ormat f_loor 3 s_elect s) c_at f_ormat f_loor 4 s_elect s
+}
+# n     K    val gain  test gain kept    kept, test loss
+_ := '{ n -> '{ K -> p_rint! u:l_ine (n, K) } m_ap 1 4 16 } m_ap 512 128 32

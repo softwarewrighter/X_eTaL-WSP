@@ -1,0 +1,86 @@
+#!/usr/bin/env xetal
+## Verify: Stage 4's checks and decision, and its edge cases: no
+## variance in the gains, an empty set, z_min at both ends of the
+## paper's range, too few examples, a model that outputs a non-finite
+## number. Run with "just run-lib Verify basics".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+## A decision's parts.
+u:k_ept := { (k, _, _) -> k }
+u:w_hy := { (_, r, _) -> r }
+u:n_ums := { (_, _, v) -> v }
+s := (1.0, 1.0, 3.0)
+
+### gains
+"gains: 100 points per example fixed, -100 per example broken" k:t_est (100.0 0.0 -100.0 0.0) k:i_s (1 2 1 2, 4 2 r_eshape 0.0 1.0 0.0 1.0 1.0 0.0 1.0 0.0) ve:g_ains 4 2 r_eshape 1.0 0.0 0.0 1.0 0.0 1.0 1.0 0.0
+
+### the decision on gains d and a retention change r (points)
+## Ten examples, four fixed and one broken: mean 30 points.
+d := 100.0 * 1.0 1.0 1.0 1.0 -1.0 0.0 0.0 0.0 0.0 0.0
+D := s ve:d_ecide (d, 0.0)
+"decide: a clear gain is kept" k:t_est 1 k:i_s u:k_ept D
+"decide: reason kept" k:t_est "kept" k:i_s u:w_hy D
+"decide: the mean gain" k:t_est 30.0 k:n_ear 1 s_elect u:n_ums D
+"decide: SE is the sample sd over root n" k:t_est (((('+ r_/ (d - 30.0) ^ 2.0) / 9.0) ^ 0.5) / 10.0 ^ 0.5) k:n_ear 2 s_elect u:n_ums D
+"decide: n recorded" k:t_est 10.0 k:i_s 5 s_elect u:n_ums D
+"decide: no gain, rolled back for gain" k:t_est "gain" k:i_s u:w_hy s ve:d_ecide (10 r_eshape 0.0, 0.0)
+"decide: a loss, rolled back for gain" k:t_est "gain" k:i_s u:w_hy s ve:d_ecide (0.0 - d, 0.0)
+"decide: under tau_gain, rolled back" k:t_est "gain" k:i_s u:w_hy (40.0, 1.0, 3.0) ve:d_ecide (d, 0.0)
+"decide: a retention loss over eps, rolled back" k:t_est "retention" k:i_s u:w_hy s ve:d_ecide (d, -3.5)
+"decide: a retention loss within eps, kept" k:t_est "kept" k:i_s u:w_hy s ve:d_ecide (d, -2.5)
+"decide: eps read as points (0.03), the same loss is rolled back (G2)" k:t_est "retention" k:i_s u:w_hy (1.0, 1.0, 0.03) ve:d_ecide (d, -2.5)
+
+### z at both ends of the paper's range (G1)
+## Five fixed and one broken in 30: mean 13.3 points, z about 1.68.
+g := 100.0 * (6 t_ake 1.0 1.0 1.0 1.0 1.0 -1.0) c_at 24 r_eshape 0.0
+zg := 3 s_elect u:n_ums s ve:d_ecide (g, 0.0)
+"z: about 1.68" k:t_est k:t_rue (zg > 1.6) & zg < 1.75
+"z: passes z_min 1.0" k:t_est "kept" k:i_s u:w_hy (1.0, 1.0, 3.0) ve:d_ecide (g, 0.0)
+"z: fails z_min 2.0" k:t_est "z" k:i_s u:w_hy (1.0, 2.0, 3.0) ve:d_ecide (g, 0.0)
+## Three fixed and two broken in 100: mean 1 point, z about 0.45.
+h := 100.0 * (5 t_ake 1.0 1.0 -1.0 -1.0 1.0) c_at 95 r_eshape 0.0
+"z: under 0.5, rolled back at z_min 0.5" k:t_est "z" k:i_s u:w_hy (1.0, 0.5, 3.0) ve:d_ecide (h, 0.0)
+"z: and at z_min 1.0" k:t_est "z" k:i_s u:w_hy (1.0, 1.0, 3.0) ve:d_ecide (h, 0.0)
+## Four fixed and two broken in 100: mean 2 points, z about 0.82.
+q := 100.0 * (6 t_ake 1.0 1.0 1.0 1.0 -1.0 -1.0) c_at 94 r_eshape 0.0
+"z: about 0.82, kept at z_min 0.5" k:t_est "kept" k:i_s u:w_hy (1.0, 0.5, 3.0) ve:d_ecide (q, 0.0)
+"z: rolled back at z_min 1.0" k:t_est "z" k:i_s u:w_hy (1.0, 1.0, 3.0) ve:d_ecide (q, 0.0)
+
+### edge cases
+"no variance: every example fixed, z huge, kept (G3)" k:t_est "kept" k:i_s u:w_hy s ve:d_ecide (5 r_eshape 100.0, 0.0)
+"no variance: z is the mean over 1e-9" k:t_est 1e11 k:n_ear 3 s_elect u:n_ums s ve:d_ecide (5 r_eshape 100.0, 0.0)
+"empty: rolled back, not an error" k:t_est "empty" k:i_s u:w_hy s ve:d_ecide (0 t_ake 1.0, 0.0)
+"one example: too few for an SE, rolled back" k:t_est "too few" k:i_s u:w_hy s ve:d_ecide (1 r_eshape 100.0, 0.0)
+
+### verify: the models themselves
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+val := (ta:m_ix2k @) ta:s_plit 3
+ret := (ta:m_ix2k @) ta:s_plit 2
+(dm, _) := (2, 100.0) fa:e_xtreme m
+(k, _) := ed:l_ocate dm
+e := (k, 6.0, 2.5) ed:r_epair dm
+(o1, D1) := (s, val, ret) ve:v_erify (dm, e)
+"verify: a repair is kept" k:t_est "kept" k:i_s u:w_hy D1
+"verify: and the edited model returned" k:t_est k:t_rue o1 m_atch e
+"verify: FPE, both models on both sets" k:t_est (2.0 * 512.0 + 256.0) k:i_s 6 s_elect u:n_ums D1
+(o2, D2) := (s, val, ret) ve:v_erify (e, dm)
+"verify: undoing it is rolled back" k:t_est "gain" k:i_s u:w_hy D2
+"verify: and the original returned" k:t_est k:t_rue o2 m_atch e
+(o3, D3) := (s, val, ret) ve:v_erify (m, m)
+"verify: an edit that changes nothing is rolled back for gain" k:t_est "gain" k:i_s u:w_hy D3
+"verify: the model comes back identical" k:t_est k:t_rue o3 m_atch m
+## Every weight and bias of the last layer 1e308: the logits overflow
+## to infinity.
+bad := (3, 33 4 r_eshape 1e308) mo:w_ith m
+(o4, D4) := (s, val, ret) ve:v_erify (m, bad)
+"verify: a non-finite output is rolled back" k:t_est "non-finite" k:i_s u:w_hy D4
+"verify: the original returned" k:t_est k:t_rue o4 m_atch m
+(Xv, yv) := val
+(o5, D5) := (s, (0 t_ake Xv, 0 t_ake yv), ret) ve:v_erify (dm, e)
+"verify: an empty validation set is rolled back" k:t_est "empty" k:i_s u:w_hy D5
+"verify: the original returned" k:t_est k:t_rue o5 m_atch dm
+"verify: and nothing run (0 FPE)" k:t_est 0.0 k:i_s 6 s_elect u:n_ums D5

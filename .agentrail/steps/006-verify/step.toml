@@ -1,6 +1,6 @@
 number = 6
 slug = "verify"
-status = "pending"
+status = "in-progress"
 description = "Saga 1 step 6: verify (docs/paper.md, Stage 4; plan W7, W8). libs/Verify (ali..."
 role = "production"
 context_files = []
