@@ -1,5 +1,5 @@
 name = "repair"
-status = "active"
+status = "completed"
 current_step = 7
 created_at = "2026-12-11T10:17:11"
 plan_file = ".agentrail/plan.md"
