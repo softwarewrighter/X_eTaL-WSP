@@ -1,6 +1,6 @@
 number = 7
 slug = "model-50k"
-status = "pending"
+status = "in-progress"
 description = """Saga 1 step 7: model-50k, the saga's close (docs/plan.md, W6, W10, "Done when..."""
 role = "production"
 context_files = []

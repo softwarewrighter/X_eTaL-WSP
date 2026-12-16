@@ -309,7 +309,7 @@ CPU, in X_eTaL.
 | --------- | --------------- | ---- | ---------------- |
 | Table S21 | O1 finds the damaged matrix (top-1) in every model, 50K to 12B; 50K: 4 matrices, 40 FPE | experiment 01 | our 2K and 50K MLPs and faults |
 | Table S4a | DINOv2, ImageNet-20: bit flip 6.72 -> O1 72.67 -> O1 then O4 82.22; row outlier 6.28 -> 70.44 -> 80.89; 65% pruning: O1 abstains, O4 84.44 | experiments 01, 03 | no vision transformer; same faults on an MLP |
-| Table S24a | MLP-50K and DINOv2, 5 trials each: FWSP 100% success, 0.55 s, against 40% and 70% for 8B and 27B LLM agents | experiment 01 | their MLP and task are not specified |
+| Table S24a | MLP-50K and DINOv2, 5 trials each: FWSP 100% success, 0.55 s, against 40% and 70% for 8B and 27B LLM agents | experiment 02 (`rec/loop-50k`) | their MLP and task are not specified; ours is models/mix50k |
 | Table S10 | CartPole: bit flip 129.8 -> O1 200; backdoor 9.2 -> O2 200 | Saga 6 | our own simulator |
 | Table S4b | BadNets backdoor ASR 100% -> O2 0.00%, clean 98.39 -> 98.44 | experiment 07 | a planted backdoor in an MLP |
 | Table S4c, S4d | continual O4: 96.40 at 50 classes, 1,250 FPE, against head fine-tuning 91.00 at 112,500 | experiment 05 | small classes, our data |

@@ -1,0 +1,31 @@
+# experiments/01-find-and-repair/rec/detection-50k.xtl, --seed 1
+# X_eTaL-ML d9a7829, X_eTaL b43a534, X_eTaL-libraries 891e78b
+# Darwin arm64, 2026-12-16T01:16:20Z
+extreme       1.5       20      0                   0
+extreme       2.0       20      0                   0
+extreme       3.0       20      0                   0
+extreme       5.0       20      16                  0
+extreme       10.0      20      20                  0
+bitflip       1         14      0                   0
+bitflip       2         9       3                   0
+bitflip       3         5       0                   0
+bitflip       10        20      20                  0
+row           1.5       20      0                   0
+row           2.0       20      0                   0
+row           3.0       20      0                   0
+row           5.0       20      19                  0
+row           10.0      20      20                  0
+column        1.5       6       0                   0
+column        2.0       17      0                   0
+column        3.0       20      0                   0
+column        5.0       20      2                   0
+column        10.0      20      18                  0
+spike         0.1       6       0                   0
+spike         0.3       17      0                   0
+spike         1.0       20      0                   0
+spike         3.0       20      4                   0
+spike         10.0      20      12                  0
+prune         0.4       20      0                   0
+prune         0.65      4       0                   0
+prune         0.9       9       0                   0
+# 23 s

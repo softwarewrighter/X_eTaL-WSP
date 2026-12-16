@@ -1,0 +1,86 @@
+#!/usr/bin/env xetal
+## The 50K model, mix50k: a 32-160-160-128-10 ReLU network (52,938
+## numbers in four weight matrices, as the paper's smallest MLP),
+## trained on the Tasks library's mix50k task (32 inputs, 10 classes,
+## each class 4 Gaussian clusters, noise 0.7). Offline: "just
+## train-model mix50k" runs it, under --seed 1, and records its output
+## in rec/train.log; it writes mix50k.txt (the weights, Model's text)
+## and rec/result.txt (what the gate checks). Adam in minibatches of
+## 256 (Net's t_rain< with batch, X_eTaL-ML's Optim), 1,200 steps
+## (150 passes over the 2,048 training examples), the rate warmed up
+## to 0.003 over 50 steps and then down a cosine to 0. Before
+## training, Net's gradient is checked against finite differences on
+## 256 examples; a linear model is the baseline the network must beat.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"ml:" u_se< "Learn"
+"ta:" u_se< "Tasks"
+"mo:" u_se< "Model"
+t := ta:m_ix50k @
+(X, y) := t ta:s_plit 1
+(Xd, yd) := t ta:s_plit 2
+(Xv, yv) := t ta:s_plit 3
+(Xt, yt) := t ta:s_plit 4
+Y := 10 nn:o_neHot y
+steps := 1200
+u:s_ched := { n -> (0.003, 50, 1200) opt:w_armupCosine n }
+m0 := 1 mo:i_nit 32 160 160 128 10
+w1 := 1 mo:l_ayer m0
+w2 := 2 mo:l_ayer m0
+w3 := 3 mo:l_ayer m0
+w4 := 4 mo:l_ayer m0
+_ := p_rint! "task: 32 inputs, 10 classes, 40 centers, noise 0.7, seed 2; splits " c_at f_ormat ta:s_izes @
+_ := p_rint! "model: 32 160 160 128 10, " c_at (f_ormat mo:p_arams m0) c_at " numbers, init seed 1 (He, Xavier last)"
+
+## The gradient check: Net's backpropagation at the start, on the
+## first 256 training examples, against central differences of the
+## mean loss (Model's losses), 3 numbers a layer (biases included).
+Xg := 256 t_ake X
+yg := 256 t_ake y
+Yg := 10 nn:o_neHot yg
+"u:g_rad Xg Yg" net:g_radient< "32 160 relu 160 relu 128 relu 10 softmax"
+(g1, g2, g3, g4) := u:g_rad (w1, w2, w3, w4)
+G := (e_nclose g1) c_at (e_nclose g2) c_at (e_nclose g3) c_at e_nclose g4
+u:l_oss := { (k, i, j, h) ->
+  W := k mo:l_ayer m0
+  n := f_irst -1 t_ake s_hape W
+  e := (s_hape W) r_eshape h * f_loat (r_ange '* r_/ s_hape W) = ((i - 1) * n) + j
+  ('+ r_/ yg mo:l_osses ((k, W + e) mo:w_ith m0) mo:l_ogits Xg) / f_loat t_ally Xg
+}
+u:p_air := { p ->
+  (k, i, j) := (1 s_elect p, 2 s_elect p, 3 s_elect p)
+  (((u:l_oss (k, i, j, 1e-6)) - u:l_oss (k, i, j, -1e-6)) / 2e-6) c_at j s_elect i s_elect d_isclose k s_elect G
+}
+at := 12 3 r_eshape 1 1 1 1 17 80 1 33 160 2 5 7 2 90 121 2 161 1 3 3 3 3 77 40 3 161 128 4 1 1 4 64 5 4 129 10
+P := m_ix '{ q -> u:p_air q s_elect at } m_ap r_ange 12
+rel := 'm_ax r_/ (a_bs (1 s_elect_2 P) - 2 s_elect_2 P) / 1e-8 + a_bs 2 s_elect_2 P
+_ := p_rint! "gradient check, 12 numbers (biases included): largest relative difference " c_at f_ormat rel
+_ := p_rint! "gradient check: " c_at d_isclose (1 + rel < 1e-5) s_elect "FAIL" "ok"
+
+## The linear baseline.
+B := (300, 0.5) ml:l_ogistic (X, y)
+u:l_inAcc := { (Xs, ys) -> ('+ r_/ f_loat ys = B ml:p_redict Xs) / f_loat t_ally ys }
+_ := p_rint! "linear (softmax regression, 300 steps at 0.5): train " c_at (f_ormat u:l_inAcc (X, y)) c_at " validation " c_at f_ormat u:l_inAcc (Xv, yv)
+
+## Training, reported every 100 steps on train and validation.
+"u:a_dam X Y u:s_ched batch 256" net:t_rain< "32 160 relu 160 relu 128 relu 10 softmax"
+u:b_lock! := { s ->
+  s2 := 100 'u:a_dam p_ower s
+  (a1, a2, a3, a4, _, _, _, _, _, _, _, _, k) := s2
+  m := (e_nclose a1) c_at (e_nclose a2) c_at (e_nclose a3) c_at e_nclose a4
+  z := m mo:l_ogits X
+  p_rint! "step " c_at (f_ormat f_loor k) c_at ": loss " c_at (f_ormat ('+ r_/ y mo:l_osses z) / f_loat t_ally X) c_at ", train " c_at (f_ormat y mo:a_ccuracy z) c_at ", validation " c_at f_ormat yv mo:a_ccuracy m mo:l_ogits Xv
+  s2
+}
+(v1, v2, v3, v4, _, _, _, _, _, _, _, _, _) := (steps d_iv 100) 'u:b_lock! p_ower @ net:s_tate< "w1 w2 w3 w4"
+m := (e_nclose v1) c_at (e_nclose v2) c_at (e_nclose v3) c_at e_nclose v4
+_ := p_rint! "training cost: " c_at (f_ormat steps * 3 * 256) c_at " FPE (" c_at (f_ormat steps) c_at " steps of 256, a forward 1 and a backward 2 each)"
+
+## The end: every split once, the model and the result written.
+acc := (y mo:a_ccuracy m mo:l_ogits X) c_at (yd mo:a_ccuracy m mo:l_ogits Xd) c_at (yv mo:a_ccuracy m mo:l_ogits Xv) c_at yt mo:a_ccuracy m mo:l_ogits Xt
+_ := p_rint! "accuracy: train diagnostic validation test " c_at f_ormat acc
+_ := m mo:s_ave! "mix50k.txt"
+_ := ("train diagnostic validation test " c_at f_ormat acc) []N_PUT "rec/result.txt"
+"done"

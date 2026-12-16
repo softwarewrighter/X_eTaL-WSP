@@ -114,3 +114,10 @@ l:s_plit := { t i ->
 ## >> ta:m_ix2k @
 ## (1, 16, 4, 16, 0.5)
 l:m_ix2k := { @ -> (1, 16, 4, 16, 0.5) }
+
+## `ta:m_ix50k @`: the task of the 50K model (models/mix50k): seed 2,
+## 32 inputs, 10 classes, 40 centers (4 a class), noise 0.7.
+## >> "ta:" u_se< "Tasks"
+## >> ta:m_ix50k @
+## (2, 32, 10, 40, 0.7)
+l:m_ix50k := { @ -> (2, 32, 10, 40, 0.7) }

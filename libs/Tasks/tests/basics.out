@@ -15,3 +15,4 @@ ok: diagnostic split
 ok: diag is its window
 ok: splits disjoint
 ok: mix2k
+ok: mix50k

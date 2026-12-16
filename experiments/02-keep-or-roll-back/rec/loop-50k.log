@@ -1,0 +1,19 @@
+# experiments/02-keep-or-roll-back/rec/loop-50k.xtl, --seed 1
+# X_eTaL-ML d9a7829, X_eTaL b43a534, X_eTaL-libraries 891e78b
+# Darwin arm64, 2026-12-16T01:16:20Z
+none                              not flagged                 0.854   0.854   unchanged
+extreme x100 (seed 2)       4     layer 4, t 6, kept          0.383   0.857   edited
+extreme x10 (seed 1)        2     layer 2, t 10, gain         0.851   0.851   unchanged
+bit-10 flip (seed 9)        2     layer 2, t 6, kept          0.503   0.856   edited
+extreme x100 (seed 13)      1     layer 1, t 6, kept          0.636   0.855   edited
+bit-10 flip (seed 12)       3     layer 3, t 14, kept         0.397   0.857   edited
+row x10 (seed 11)           2     layer 2, t 14, kept         0.765   0.851   edited
+column x10 (seed 9)         2     layer 2, t 6, kept          0.806   0.848   edited
+column x10 (seed 2)         4     layer 4, t 6, kept          0.761   0.847   edited
+prune 40% (seed 1)          2     not flagged                 0.725   0.725   unchanged
+prune 40% (seed 16)         3     not flagged                 0.766   0.766   unchanged
+prune 65% (seed 9)          2     not flagged                 0.508   0.508   unchanged
+spike 3 (seed 1)            2     not flagged                 0.508   0.508   unchanged
+extreme x10 + row x10 (11)  2 1   layer 1, t 6, kept          0.777   0.845   edited
+1
+# 610 s

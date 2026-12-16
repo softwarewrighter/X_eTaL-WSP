@@ -52,6 +52,7 @@ returning an undamaged one identical?
 ```bash
 just run-exp 02             # the experiment's programs (about 50 s)
 just run-exp 02 loop        # one of them
+just record 02 loop-50k     # a 50K program, offline (about 10 min), into rec/
 just test-exp 02            # check its baselines
 ```
 
@@ -158,6 +159,65 @@ The undamaged model comes back identical (`m_atch`, the last line of
 the output). The 40% pruning that Stage 1 falsely flags (experiment 01)
 is caught: no O1 candidate gains, so the model is returned unchanged.
 
+## The 50K model (recorded)
+
+The four programs on models/mix50k (test accuracy 0.854), as recorded
+runs in `rec/` (`just record 02 loop-50k`; the logs name the pin and
+machine).
+
+**The whole loop** (`rec/loop-50k.log`; `rec/loop-50k.summary`, made
+from it by `rec/loop-50k.awk`): of 14 models, 8 edited and kept, 5 not
+flagged, 1 flagged and rolled back; the undamaged model comes back
+identical. This is Saga 1's done condition on the 50K model.
+
+| Fault (scoring only) | What the program did | Test before | After |
+| -------------------- | -------------------- | ----------- | ----- |
+| none | not flagged | 0.854 | 0.854, unchanged |
+| extreme x100 (seed 2) | layer 4, t 6, kept | 0.383 | 0.857 |
+| extreme x10 (seed 1) | layer 2, t 10, rolled back (gain) | 0.851 | 0.851 |
+| bit-10 flip (seed 9) | layer 2, t 6, kept | 0.503 | 0.856 |
+| extreme x100 (seed 13) | layer 1, t 6, kept | 0.636 | 0.855 |
+| bit-10 flip (seed 12) | layer 3, t 14, kept | 0.397 | 0.857 |
+| row x10 (seed 11) | layer 2, t 14, kept | 0.765 | 0.851 |
+| column x10 (seeds 9, 2) | layers 2 and 4, t 6, kept | 0.806, 0.761 | 0.848, 0.847 |
+| prune 40% (seeds 1, 16), 65% (seed 9) | not flagged | 0.725, 0.766, 0.508 | unchanged |
+| spike 3 (seed 1) | not flagged | 0.508 | 0.508 |
+| extreme x10 + row x10 | layer 1, t 6, kept | 0.777 | 0.845 |
+
+**Through the gate** (`rec/keep-or-roll-back-50k.log`): every repair
+worth 8 points or more is kept, and the small one (+0.78 on
+validation, +0.29 on test) is rolled back for gain. Every harmful or
+do-nothing edit is rolled back. A bit-10 flip as an edit stays finite
+on this model and is rolled back for its loss (-38.5), not refused.
+
+**As validation shrinks** (`rec/shrink-50k.log`): unlike on the small
+model, **harmful edits get through at z_min 1.0** on small sets: O1 on
+40% pruning (-0.59 on all 512) is kept 2 times in 20 at 256 examples
+and once at 128 and 32; O1 at t 2 and a small spike once each at
+sizes from 32 to 128. The 8-point column repair survives to 64 examples and is lost
+half the time at 16.
+
+**The optimism of choosing** (`rec/optimism-50k.log`; 16 spikes whose
+test gains run from -0.98 to +0.49, mean -0.01):
+
+| n | K | Validation gain of the chosen | Its test gain | Kept | Kept, losing on test |
+| - | - | ----------------------------- | ------------- | ---- | -------------------- |
+| 512 | 1 | -0.49 | -0.04 | 1 | 0 |
+| 512 | 4 | +0.49 | +0.04 | 5 | 0 |
+| 512 | 16 | +1.76 | +0.20 | 20 | 0 |
+| 128 | 1 | -0.66 | -0.04 | 1 | 1 |
+| 128 | 4 | +0.59 | +0.06 | 4 | 1 |
+| 128 | 16 | +1.84 | +0.11 | 12 | 3 |
+| 32 | 1 | +0.16 | -0.04 | 1 | 1 |
+| 32 | 4 | +1.72 | +0.04 | 2 | 1 |
+| 32 | 16 | +3.44 | +0.04 | 8 | 3 |
+
+The best of 16 near-null edits passes the gate every time at 512
+examples (it is the same candidate each time, worth +0.2 on test, so
+nothing is lost), 12 times in 20 at 128 and 8 at 32, with 3 of each
+losing on test. Choosing and gating on one set is worse here than on
+the small model.
+
 ## What failed
 
 - The gate cannot keep a real 1-point repair on fewer than about 128
@@ -175,7 +235,7 @@ is caught: no O1 candidate gains, so the model is returned unchanged.
 
 ## Limits
 
-- One small model. Gains are whole examples, so a gain is a multiple
+- Two models on generated cluster tasks. Gains are whole examples, so a gain is a multiple
   of 100 / n points.
 - The candidates of the optimism study are spikes of one size: a
   family with a narrow spread of true gains.

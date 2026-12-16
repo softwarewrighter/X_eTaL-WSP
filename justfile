@@ -87,6 +87,10 @@ run-exp exp prog="":
 show-exp exp prog="":
     @scripts/run-experiment.sh --echo "$1" ${2:+"$2"}
 
+# Run an experiment's long program offline into its rec/ (log, summary): just record 01 find-and-repair-50k
+record exp prog:
+    scripts/record.sh "$1" "$2"
+
 # Test one experiment's baselines
 test-exp exp:
     scripts/test-experiments.sh "$1"

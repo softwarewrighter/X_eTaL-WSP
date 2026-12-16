@@ -28,3 +28,4 @@ t := (1, 6, 3, 9, 0.1)
 all := (ta:i_ndices 1) c_at (ta:i_ndices 2) c_at (ta:i_ndices 3) c_at ta:i_ndices 4
 "splits disjoint" k:t_est (t_ally all) k:i_s t_ally u_nique all
 "mix2k" k:t_est k:t_rue (1, 16, 4, 16, 0.5) m_atch ta:m_ix2k @
+"mix50k" k:t_est k:t_rue (2, 32, 10, 40, 0.7) m_atch ta:m_ix50k @

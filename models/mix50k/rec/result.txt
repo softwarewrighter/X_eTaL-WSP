@@ -1,0 +1,1 @@
+train diagnostic validation test 1.0 0.90234375 0.876953125 0.853515625

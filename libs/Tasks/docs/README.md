@@ -51,6 +51,7 @@ to 3840. Only a report reads test.
 | `ta:i_ndices i` | `Int -> Int` | the example numbers of split i (1 train, 2 diagnostic, 3 validation, 4 test) |
 | `task ta:s_plit i` | `(Int, Int, Int, Int, Float) -> Int -> (Float, Int)` | split i of a `c_lusters` task |
 | `ta:m_ix2k @` | `(Num a, Num b, Num c, Num d) => Unit -> (a, b, c, d, Float)` | the small model's task: seed 1, 16 inputs, 4 classes, 16 centers, noise 0.5 |
+| `ta:m_ix50k @` | `(Num a, Num b, Num c, Num d) => Unit -> (a, b, c, d, Float)` | the 50K model's task: seed 2, 32 inputs, 10 classes, 40 centers, noise 0.7 |
 
 ## The mix2k task
 

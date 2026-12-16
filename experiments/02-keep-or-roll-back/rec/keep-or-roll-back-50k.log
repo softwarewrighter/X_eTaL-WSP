@@ -1,0 +1,18 @@
+# experiments/02-keep-or-roll-back/rec/keep-or-roll-back-50k.xtl, --seed 1
+# X_eTaL-ML d9a7829, X_eTaL b43a534, X_eTaL-libraries 891e78b
+# Darwin arm64, 2026-12-16T01:17:02Z
+O1 on extreme x100 (seed 2)           kept       46.09   20.28     51.56   yes     yes     yes     47.46
+O1 on extreme x100 (seed 9)           kept       14.26   8.68      13.67   yes     yes     yes     9.57
+O1 on a bit-10 flip (seed 11)         kept       38.28   17.11     37.11   yes     yes     yes     40.43
+O1 on row x10 (seed 16)               kept       13.67   7.44      17.97   yes     yes     yes     13.87
+O1 on column x10 (seed 1)             kept       8.4     6.68      6.25    yes     yes     yes     5.66
+O1 on extreme x10 (seed 1), small     gain       0.78    1.07      0.0     no      no      no      0.29
+O1 on the undamaged model             gain       0.0     0.0       0.0     no      no      no      0.0
+a bit-4 flip as an edit (seed 1)      gain       0.0     0.0       0.0     no      no      no      -0.1
+a spike of 0.15 as an edit (seed 7)   gain       -0.2    -0.45     0.0     no      no      no      -0.2
+O1 on prune 40% (seed 11)             gain       -0.59   -0.77     -0.39   no      no      no      0.2
+O1 at t 2 on the undamaged model      gain       -0.39   -0.63     0.39    no      no      no      0.68
+row x3 as an edit (seed 1)            gain       -1.56   -2.32     -1.56   no      no      no      0.0
+undoing a repair (seed 2)             gain       -46.09  -20.28    -51.56  no      no      no      -47.46
+a bit-10 flip as an edit (seed 11)    gain       -38.48  -17.31    -37.5   no      no      no      -40.43
+# 618 s

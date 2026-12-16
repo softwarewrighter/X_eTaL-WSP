@@ -11,7 +11,7 @@ FPE) and Table S4a (DINOv2: a bit flip and a row outlier repaired by
 O1, and O1 abstaining on 65% pruning). Ours is the small model
 (models/mix2k: 16-32-32-4, three matrices, test accuracy 0.945) under
 libs/Faults' faults. It is not the paper's models, faults or numbers.
-The 50K model repeats it in Saga 1 step 7.
+The 50K model (models/mix50k) repeats it as a recorded run.
 
 ## Question
 
@@ -52,6 +52,7 @@ amplified column (one input's weights) and a rank-1 spectral spike.
 ```bash
 just run-exp 01             # the experiment's programs (about 45 s)
 just run-exp 01 detection   # one of them
+just record 01 find-and-repair-50k   # a 50K program, offline (about 30 min), into rec/
 just test-exp 01            # check its baselines
 ```
 
@@ -144,6 +145,47 @@ No false positive at the paper's settings: the largest weight is 4.2
 medians, under the smallest `t`, and the largest row norm 1.33
 medians, under 2.5. Even clipping at 2 medians costs under a point.
 
+## The 50K model (recorded)
+
+The same three programs on models/mix50k (52,938 numbers, four
+matrices, test accuracy 0.854, chance 0.10), as recorded runs in
+`rec/` (`just record 01 find-and-repair-50k`; the logs name the pin
+and machine). Eight seeds, two a layer (1, 2, 3, 4, 12, 13, 14, 15).
+From `rec/find-and-repair-50k.summary`, which `rec/find-and-repair-50k.awk`
+makes from the log (the gate checks that it does):
+
+| Fault | Named | Flagged | Damaged | After O1, t = 6 | t = 10 | t = 14 |
+| ----- | ----- | ------- | ------- | --------------- | ------ | ------ |
+| none | - | 0 of 8 | 0.854 | unchanged | unchanged | unchanged |
+| extreme x10 | 8 | 8 | 0.629 to 0.855 | 0.853 to 0.857 | 0.847 to 0.857 | 0.824 to 0.857 |
+| extreme x100 | 8 | 8 | 0.331 to 0.854 | 0.853 to 0.857 | 0.847 to 0.857 | 0.824 to 0.857 |
+| bitflip bit 10 | 8 | 8 | 0.309 to 0.855 | 0.853 to 0.857 | 0.847 to 0.857 | 0.824 to 0.857 |
+| bitflip bit 4 | 2 (by chance) | 0 | 0.852 to 0.855 | unchanged | unchanged | unchanged |
+| row x10 | 8 | 8 | 0.653 to 0.840 | 0.715 to 0.854 | 0.734 to 0.856 | 0.758 to 0.855 |
+| column x10 | 8 | 8 | 0.545 to 0.804 | 0.753 to 0.848 | 0.669 to 0.833 | 0.577 to 0.816 |
+| prune 40% | 8 | 0 | 0.683 to 0.785 | 0.669 to 0.774 | 0.683 to 0.784 | 0.683 to 0.785 |
+| prune 65% | 2 (by chance) | 0 | 0.473 to 0.663 | unchanged (skipped) | unchanged | unchanged |
+| spike 3 | 8 | 3 | 0.359 to 0.651 | 0.379 to 0.655 | 0.365 to 0.673 | 0.368 to 0.691 |
+| extreme x10 + row x10 | 8 | 6 | 0.642 to 0.855 | 0.633 to 0.854 | 0.634 to 0.854 | 0.635 to 0.854 |
+
+- **What held:** extreme weights and bit-10 flips are found every time
+  and repaired to within 0.1 point of the undamaged model at `t = 6`.
+  The undamaged model is never flagged (S_anom at most 1.10) and O1
+  leaves it exactly unchanged at every `t` from 4 up
+  (`rec/healthy-50k.log`; at `t = 3` it changes 0 to 63 weights a layer
+  and accuracy by at most 0.1 point).
+- **What moved:** the column fault is flagged 8 of 8 here (4 of 6 on
+  the small model), and 40% pruning is never flagged (2 of 6 on the
+  small model): with four matrices the median over matrices is less
+  swayed by one. Row outliers recover less completely (0.715 at worst).
+- **Spikes stay out of reach:** ranked first every time, flagged 3 of
+  8, and O1 changes accuracy by at most 4 points when it acts.
+- **Detection against strength** (`rec/detection-50k.log`, 20 seeds):
+  the threshold is passed from x5 for extreme (16 of 20) and row (19
+  of 20) faults, but only 2 of 20 for columns at x5 and 18 at x10;
+  spikes pass 4 of 20 at strength 3 and 12 of 20 at 10. Bit-10 flips
+  are flagged 20 of 20. Pruning is never flagged at 40, 65 or 90%.
+
 ## What failed
 
 - The column and spike faults are found by ranking but not by the 4.0
@@ -160,9 +202,10 @@ medians, under 2.5. Even clipping at 2 medians costs under a point.
 
 ## Limits
 
-- One small model with three matrices, so each median over matrices
-  is the middle one (G6). The 50K model has four.
-- That model is not heavy-tailed (He initialization, 600 steps of
+- Two models, both on generated cluster tasks: three matrices in the
+  small one (each median over matrices is the middle one, G6), four in
+  the 50K one.
+- Neither model is heavy-tailed (He initialization, some hundreds of steps of
   Adam). The no-false-positive result says nothing yet about the
   heavy-tailed healthy weights the paper warns of (docs/plan.md,
   Traps).

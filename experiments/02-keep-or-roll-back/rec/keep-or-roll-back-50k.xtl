@@ -1,0 +1,79 @@
+#!/usr/bin/env xetal
+## 02 Keep or roll back: good, harmful and do-nothing edits of the
+## 50K model (models/mix50k; recorded) through Stage 4 (libs/Verify) on the full validation
+## split (512 examples), with retention on the diagnostic split (256;
+## G22). For each: the decision and its reason at the strict setting
+## (tau_gain 1.0, z_min 1.0, eps_ret 3.0 points), the mean gain, z and
+## retention change, whether it is kept at the other ends of the
+## paper's ranges (G1, G2), and its gain on test (a report: nothing
+## chooses on it). Run with "just record 02 keep-or-roll-back-50k".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix50k/mix50k.txt"
+val := (ta:m_ix50k @) ta:s_plit 3
+ret := (ta:m_ix50k @) ta:s_plit 2
+(Xv, yv) := val
+(Xt, yt) := (ta:m_ix50k @) ta:s_plit 4
+## A number to two decimals.
+u:t_wo := { a -> f_ormat (f_loat f_loor 0.5 + 100.0 * a) / 100.0 }
+## "yes" or "no".
+u:y_n := { k -> k = 1 ? "yes"
+  "no"
+}
+## The model O1 (t 6, t_r 2.5) makes of d on the layer S_anom names.
+u:o_1 := { d ->
+  (k, _) := ed:l_ocate d
+  (k, 6.0, 2.5) ed:r_epair d
+}
+## The damaged model of a fault.
+u:d_am := { x ->
+  (d, _) := x
+  d
+}
+## One line: the edit's name, then the decision and numbers.
+u:l_ine := { (name, o, e) ->
+  (_, D) := ((1.0, 1.0, 3.0), val, ret) ve:v_erify (o, e)
+  (k, why, v) := D
+  h := (38 t_ake name) c_at (11 t_ake why)
+  "non-finite" m_atch why ? h
+  d := (yv, o mo:l_ogits Xv) ve:g_ains e mo:l_ogits Xv
+  r := 4 s_elect v
+  u_k := { s ->
+    (j, _, _) := s ve:d_ecide (d, r)
+    u:y_n j
+  }
+  g := 100.0 * (yt mo:a_ccuracy e mo:l_ogits Xt) - yt mo:a_ccuracy o mo:l_ogits Xt
+  h c_at (8 t_ake u:t_wo 1 s_elect v) c_at (10 t_ake u:t_wo 3 s_elect v) c_at (8 t_ake u:t_wo r) c_at (8 t_ake u_k (1.0, 0.5, 3.0)) c_at (8 t_ake u_k (1.0, 1.0, 0.03)) c_at (8 t_ake u_k (1.0, 0.5, 0.03)) c_at u:t_wo g
+}
+## Print one line.
+u:p_r := { x -> p_rint! u:l_ine x }
+x2 := u:d_am (2, 100.0) fa:e_xtreme m
+x9 := u:d_am (9, 100.0) fa:e_xtreme m
+b11 := u:d_am (11, 10) fa:b_itFlip m
+r16 := u:d_am (16, 10.0) fa:r_ow m
+c1 := u:d_am (1, 10.0) fa:c_olumn m
+x1 := u:d_am (1, 10.0) fa:e_xtreme m
+p11 := u:d_am (11, 0.4) fa:p_rune m
+# Gains, retention and test gain in points; z is the mean over its SE.
+# The undamaged model has 0.854 on test.
+# edit                                reason     gain    z         retain  z 0.5   eps .03 both    test gain
+# Good: O1 repairing a fault.
+_ := u:p_r ("O1 on extreme x100 (seed 2)", x2, u:o_1 x2)
+_ := u:p_r ("O1 on extreme x100 (seed 9)", x9, u:o_1 x9)
+_ := u:p_r ("O1 on a bit-10 flip (seed 11)", b11, u:o_1 b11)
+_ := u:p_r ("O1 on row x10 (seed 16)", r16, u:o_1 r16)
+_ := u:p_r ("O1 on column x10 (seed 1)", c1, u:o_1 c1)
+_ := u:p_r ("O1 on extreme x10 (seed 1), small", x1, u:o_1 x1)
+# Doing nothing, or nearly.
+_ := u:p_r ("O1 on the undamaged model", m, u:o_1 m)
+_ := u:p_r ("a bit-4 flip as an edit (seed 1)", m, u:d_am (1, 4) fa:b_itFlip m)
+_ := u:p_r ("a spike of 0.15 as an edit (seed 7)", m, u:d_am (7, 0.15) fa:s_pike m)
+# Harmful.
+_ := u:p_r ("O1 on prune 40% (seed 11)", p11, u:o_1 p11)
+_ := u:p_r ("O1 at t 2 on the undamaged model", m, (2, 2.0, 2.5) ed:r_epair m)
+_ := u:p_r ("row x3 as an edit (seed 1)", m, u:d_am (1, 3.0) fa:r_ow m)
+_ := u:p_r ("undoing a repair (seed 2)", u:o_1 x2, x2)
+_ := u:p_r ("a bit-10 flip as an edit (seed 11)", m, b11)

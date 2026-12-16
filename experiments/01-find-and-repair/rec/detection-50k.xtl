@@ -1,0 +1,36 @@
+#!/usr/bin/env xetal
+## 01 Find and repair on the 50K model (models/mix50k), recorded: detection against strength: for each fault and
+## strength, over seeds 1 to 20, how often the anomaly score names the
+## damaged layer, and how often it does and is over Algorithm S2's 4.0
+## (O1 would then be applied there). Static scores only: no data, no
+## forward pass (0 FPE). Run with "just record 01 detection-50k".
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+m := mo:l_oad "../../../models/mix50k/mix50k.txt"
+## (named, named and flagged, refused) for one fault and seed: 1 or 0
+## each; a fault that refuses (a bit flip leaving no finite number)
+## counts as refused only.
+u:o_ne := { (f_, s) ->
+  '{ @ ->
+    (d, (_, l)) := f_ s
+    (k, a) := ed:l_ocate d
+    h := k = f_irst l
+    (0 + h) c_at (0 + h & a > 4.0) c_at 0
+  } []T_RAP '{ e -> []R_ECOVER 0 0 1 }
+}
+## One line: the fault, its strength, then named and flagged out of 20.
+u:l_ine := { (name, x, f_) ->
+  c := '+ r_/ m_ix '{ s -> u:o_ne (f_, s) } m_ap r_ange 20
+  (14 t_ake name) c_at (10 t_ake f_ormat x) c_at (8 t_ake f_ormat f_irst c) c_at (20 t_ake f_ormat 2 s_elect c) c_at f_ormat 3 s_elect c
+}
+## Every strength of one fault.
+u:f_ault := { (name, xs, g_) -> '{ x -> p_rint! u:l_ine (name, x, g_ x) } m_ap xs }
+# Out of 20 seeds (each damages one of layers 1 to 4).
+# fault       strength  named   named and over 4.0  refused
+_ := u:f_ault ("extreme", 1.5 2.0 3.0 5.0 10.0, '{ x -> '{ s -> (s, x) fa:e_xtreme m } })
+_ := u:f_ault ("bitflip", 1 2 3 10, '{ b -> '{ s -> (s, b) fa:b_itFlip m } })
+_ := u:f_ault ("row", 1.5 2.0 3.0 5.0 10.0, '{ x -> '{ s -> (s, x) fa:r_ow m } })
+_ := u:f_ault ("column", 1.5 2.0 3.0 5.0 10.0, '{ x -> '{ s -> (s, x) fa:c_olumn m } })
+_ := u:f_ault ("spike", 0.1 0.3 1.0 3.0 10.0, '{ x -> '{ s -> (s, x) fa:s_pike m } })
+_ := u:f_ault ("prune", 0.4 0.65 0.9, '{ x -> '{ s -> (s, x) fa:p_rune m } })

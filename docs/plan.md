@@ -156,7 +156,7 @@ Each step: a failing test first, the gate, docs, a commit with
 `.agentrail/`, `agentrail complete`. A saga's steps below are
 confirmed when it starts, from what the last one found.
 
-### Saga 1 -- repair  [ACTIVE]
+### Saga 1 -- repair  [DONE]
 
 The smallest complete loop: damage a network, find the damage, repair
 it (O1), verify on held-out data, and leave a healthy network alone.
@@ -169,23 +169,32 @@ it (O1), verify on held-out data, and leave a healthy network alone.
 | 4 | faults | `libs/Faults`: seeded, labeled damage, including none (done: the small model's accuracy under each in its reference) |
 | 5 | o1 | `libs/Edit` (Stage 1's static scores, O1), experiment 01: find and repair; false positives (done: extreme weights, bit flips and rows found and repaired, no false positive on the undamaged model; columns and spikes ranked first but under the 4.0 threshold; 40% pruning a false trigger) |
 | 6 | verify | `libs/Verify` (Stage 4), experiment 02: what the gate catches and what it costs (done: every good edit kept and every other rolled back at 512 examples; a 1-point repair lost below about 128; best-of-16 choosing passes a do-nothing edit 7 in 20 at 128; the whole loop repairs and returns the undamaged model identical) |
-| 7 | model-50k | the 50K model trained and recorded; experiment 01 and 02 on it; the report |
+| 7 | model-50k | the 50K model trained and recorded; experiment 01 and 02 on it; the report (done: models/mix50k, 0.854 on test; recorded runs with the gate checking them; on it the loop repairs 8 of 13 hidden faults and returns the undamaged model identical; docs/report.md) |
 
 Done when a hidden fault in the 50K network is found, repaired and
 verified by one program that reads no label saying what was done, and
 the undamaged network comes back unchanged.
 
-### Saga 2 -- operators
+### Saga 2 -- operators  [NEXT]
+
+Confirmed at Saga 1's close (docs/report.md), with two changes from
+what it found: a first step separating the set an operator's grid is
+chosen on from the set Stage 4 gates on, since choosing and gating on
+one set passed near-null edits 7 to 12 times in 20 (experiment 02,
+G23) and every operator below has a grid (lambda, alpha, rank); and
+experiment 03 takes the faults O1 left damaged on both models (65%
+pruning, the spike, the unflagged columns) to O4.
 
 | # | Step | Delivers |
 | - | ---- | -------- |
-| 1 | o4 | ridge in primal and dual, equal to each other and to a joint fit; bias unpenalized; experiment 03: a pruned readout, a new class |
-| 2 | o4-protected | soft retention and foils (Eq. 3, 4), the hard nullspace (Eq. 10), unprotected ridge as the control; experiment 04 |
-| 3 | continual | recursive O4: Proposition 3 (any order, same answer) checked; against head fine-tuning and class means; experiment 05 |
-| 4 | o3 | moment matching; experiment 06: shift and scale it fixes, and shifts it cannot |
-| 5 | subspace | `libs/Subspace`: subspace iteration, Qkeep, FisherGate, rank-r excision, against Matrix's Jacobi on small cases |
-| 6 | o2 | excision and bias alignment; experiment 07: a planted backdoor; Proposition 1's bound against measured loss as features overlap |
-| 7 | merge | Eq. 5, several teachers from one base; experiment 08 |
+| 1 | select | Stage 4 with selection apart: `ve:c_hoose` on one set, the gate on another (the diagnostic split, or validation split in two); experiment 02 extended: the optimism with and without, at equal examples |
+| 2 | o4 | ridge in primal and dual, equal to each other and to a joint fit; bias unpenalized; experiment 03: a pruned readout, a new class, and the faults O1 leaves (pruning, spikes, unflagged columns) on both models |
+| 3 | o4-protected | soft retention and foils (Eq. 3, 4), the hard nullspace (Eq. 10), unprotected ridge as the control; experiment 04 |
+| 4 | continual | recursive O4: Proposition 3 (any order, same answer) checked; against head fine-tuning and class means; experiment 05 |
+| 5 | o3 | moment matching; experiment 06: shift and scale it fixes, and shifts it cannot |
+| 6 | subspace | `libs/Subspace`: subspace iteration, Qkeep, FisherGate, rank-r excision, against Matrix's Jacobi on small cases |
+| 7 | o2 | excision and bias alignment; experiment 07: a planted backdoor; Proposition 1's bound against measured loss as features overlap |
+| 8 | merge | Eq. 5, several teachers from one base; experiment 08 |
 
 ### Saga 3 -- compiler
 

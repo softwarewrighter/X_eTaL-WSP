@@ -64,17 +64,29 @@ How this fits with the repositories it builds on:
 
 ## Status
 
-**Under way: the repair loop (Stage 1, O1, Stage 4) in place.** The specification is
-[`docs/paper.md`](docs/paper.md), the plan [`docs/plan.md`](docs/plan.md).
-In place: the model as a value with every layer's input and its FPE
-([`libs/Model`](libs/Model/README.md)), seeded faults ([`libs/Faults`](libs/Faults/README.md)), Stage 1's scores and O1 ([`libs/Edit`](libs/Edit/README.md)) with their first study ([experiment 01](experiments/01-find-and-repair/README.md): extreme weights, bit flips and outlier rows found and repaired with no data, and no change to the undamaged model), Stage 4 ([`libs/Verify`](libs/Verify/README.md), [experiment 02](experiments/02-keep-or-roll-back/README.md): edits kept only if they gain on held-out data, what that misses on small sets and how choosing on it misleads), generated tasks in four disjoint
-splits ([`libs/Tasks`](libs/Tasks/README.md)), and the small model,
-[`models/mix2k`](models/mix2k/README.md) (1,732 numbers, 94.5% on test
-where a linear model gets 75.6% on validation).
+**Repair works end to end; the other operators are next.** One
+program finds a damaged weight matrix with no data, repairs it (O1),
+keeps the repair only if it gains on held-out data, and returns an
+undamaged network unchanged. On the 50K model it repaired 8 of 13
+hidden faults to within a point and left the rest alone. What it found,
+and what failed, is in [`docs/report.md`](docs/report.md); the
+specification is [`docs/paper.md`](docs/paper.md), the plan
+[`docs/plan.md`](docs/plan.md).
+
+| In place | What |
+| -------- | ---- |
+| [`libs/Model`](libs/Model/README.md) | the model as a value, with every layer's input and its FPE |
+| [`libs/Tasks`](libs/Tasks/README.md) | generated tasks in four disjoint splits |
+| [`libs/Faults`](libs/Faults/README.md) | seeded, labeled damage |
+| [`libs/Edit`](libs/Edit/README.md) | Stage 1's scores and O1 |
+| [`libs/Verify`](libs/Verify/README.md) | Stage 4: keep an edit or roll back |
+| [`models/mix2k`](models/mix2k/README.md), [`models/mix50k`](models/mix50k/README.md) | the small model (1,732 numbers, 94.5% on test) and the 50K one (52,938 numbers, 85.4%) |
+| [experiment 01](experiments/01-find-and-repair/README.md) | find and repair, and false positives |
+| [experiment 02](experiments/02-keep-or-roll-back/README.md) | keep or roll back: what the gate catches, misses and costs |
 
 | Part | What | State |
 | ---- | ---- | ----- |
-| repair | find, fix and verify damaged weights (O1 and stage 4) | under way |
+| repair | find, fix and verify damaged weights (O1 and stage 4) | done |
 | operators | O2, O3, O4, continual learning, merging | planned |
 | compiler | choosing the operator automatically, tested blind | planned |
 | boundaries | where it fails, and whether that shows beforehand | planned |

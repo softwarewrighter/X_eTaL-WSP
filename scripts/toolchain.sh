@@ -47,5 +47,9 @@ if [ ! -x "$root/target/xetal/release/xetal" ] || [ "$(cat "$built" 2>/dev/null)
   echo "$want" > "$built"
 fi
 mkdir -p "$root/bin"
-ln -sfn ../target/xetal/release/xetal "$root/bin/xetal"
+# Relink only when needed, and atomically (a rename), so programs
+# started together (seeds as separate processes, W10) do not race.
+if [ "$(readlink "$root/bin/xetal" 2>/dev/null)" != ../target/xetal/release/xetal ]; then
+  ln -sfn ../target/xetal/release/xetal "$root/bin/xetal.$$" && mv -f "$root/bin/xetal.$$" "$root/bin/xetal"
+fi
 echo "$root/bin/xetal"

@@ -1,0 +1,24 @@
+# models/mix50k/train.xtl, --seed 1
+# X_eTaL-ML d9a7829, X_eTaL b43a534, X_eTaL-libraries 891e78b
+# Darwin arm64, 2026-12-15T05:45:08Z
+task: 32 inputs, 10 classes, 40 centers, noise 0.7, seed 2; splits 2048 256 512 1024
+model: 32 160 160 128 10, 52938 numbers, init seed 1 (He, Xavier last)
+gradient check, 12 numbers (biases included): largest relative difference 0.0000009132391897486007
+gradient check: ok
+linear (softmax regression, 300 steps at 0.5): train 0.6162109375 validation 0.529296875
+step 100: loss 0.032332146843917435, train 1.0, validation 0.849609375
+step 200: loss 0.004457049259077908, train 1.0, validation 0.865234375
+step 300: loss 0.0019882116284533798, train 1.0, validation 0.87109375
+step 400: loss 0.0011839057100197909, train 1.0, validation 0.876953125
+step 500: loss 0.0008215736518112015, train 1.0, validation 0.87890625
+step 600: loss 0.0006309085210675422, train 1.0, validation 0.876953125
+step 700: loss 0.0005219773471166114, train 1.0, validation 0.876953125
+step 800: loss 0.0004579640014071945, train 1.0, validation 0.876953125
+step 900: loss 0.00042132187738137215, train 1.0, validation 0.876953125
+step 1000: loss 0.00040256188441035117, train 1.0, validation 0.876953125
+step 1100: loss 0.0003953804991562313, train 1.0, validation 0.876953125
+step 1200: loss 0.000394303758294805, train 1.0, validation 0.876953125
+training cost: 921600 FPE (1200 steps of 256, a forward 1 and a backward 2 each)
+accuracy: train diagnostic validation test 1.0 0.90234375 0.876953125 0.853515625
+done
+# 5675 s

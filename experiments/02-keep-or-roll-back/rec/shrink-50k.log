@@ -1,0 +1,11 @@
+# experiments/02-keep-or-roll-back/rec/shrink-50k.xtl, --seed 1
+# X_eTaL-ML d9a7829, X_eTaL b43a534, X_eTaL-libraries 891e78b
+# Darwin arm64, 2026-12-16T01:16:20Z
+O1 on extreme x100                46.09    20/20    20/20    20/20    20/20    20/20    20/20    
+O1 on column x10                  8.4      20/20    20/20    20/20    20/20    15/17    9/12     
+O1 on extreme x10, small          0.78     0/0      10/10    6/7      2/13     2/10     0/8      
+O1 on the undamaged model         0.0      0/0      0/0      0/0      0/0      0/0      0/0      
+a spike of 0.15                   -0.2     0/0      0/0      0/0      1/4      1/3      0/1      
+O1 at t 2, undamaged              -0.39    0/0      0/0      1/2      1/3      1/3      0/1      
+O1 on prune 40%                   -0.59    0/0      2/2      1/2      0/4      1/5      0/5      
+# 111 s

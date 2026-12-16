@@ -1,0 +1,58 @@
+#!/usr/bin/env xetal
+## 02 Keep or roll back on the 50K model (models/mix50k), recorded: as
+## the validation set shrinks: for each edit,
+## how often Stage 4 keeps it, out of 20 random validation subsets of
+## each size (drawn from the 512 validation examples), at z_min 1.0 and
+## 0.5 (tau_gain 1.0, eps_ret 3.0 points; retention on the whole
+## diagnostic split each time). Per-example gains are computed once;
+## each subset is then only a decision. Run with "just record 02 shrink-50k".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix50k/mix50k.txt"
+(Xv, yv) := (ta:m_ix50k @) ta:s_plit 3
+(Xr, yr) := (ta:m_ix50k @) ta:s_plit 2
+## The model O1 (t 6, t_r 2.5) makes of d on the layer S_anom names.
+u:o_1 := { d ->
+  (k, _) := ed:l_ocate d
+  (k, 6.0, 2.5) ed:r_epair d
+}
+## The damaged model of a fault.
+u:d_am := { x ->
+  (d, _) := x
+  d
+}
+## The indices of random subset j of size n (of 512).
+u:s_ub := { (n, j) -> n t_ake g_rade 5 ta:u_niform (j * 1000) + r_ange 512 }
+## One line: the edit, then kept (z_min 1.0 / 0.5) out of 20 per size.
+u:l_ine := { (name, o, e) ->
+  d := (yv, o mo:l_ogits Xv) ve:g_ains e mo:l_ogits Xv
+  r := 100.0 * (yr mo:a_ccuracy e mo:l_ogits Xr) - yr mo:a_ccuracy o mo:l_ogits Xr
+  c_ount := { (n, z) ->
+    '+ r_/ '{ j ->
+      (k, _, _) := (1.0, z, 3.0) ve:d_ecide ((u:s_ub (n, j)) s_elect d, r)
+      k
+    } e_ach r_ange 20
+  }
+  o_ne := { n -> (9 t_ake (f_ormat c_ount (n, 1.0)) c_at "/" c_at f_ormat c_ount (n, 0.5)) }
+  g := f_ormat (f_loat f_loor 0.5 + 100.0 * ('+ r_/ d) / 512.0) / 100.0
+  (34 t_ake name) c_at (9 t_ake g) c_at e_nlist '{ n -> o_ne n } m_ap 512 256 128 64 32 16
+}
+## Print one line.
+u:p_r := { x -> p_rint! u:l_ine x }
+x2 := u:d_am (2, 100.0) fa:e_xtreme m
+c1 := u:d_am (1, 10.0) fa:c_olumn m
+x1 := u:d_am (1, 10.0) fa:e_xtreme m
+p11 := u:d_am (11, 0.4) fa:p_rune m
+# Kept at z_min 1.0 / at 0.5, out of 20 subsets (at 512 all 20 are the
+# whole split), after the gain on all 512.
+# edit                            gain     n=512    256      128      64       32       16
+_ := u:p_r ("O1 on extreme x100", x2, u:o_1 x2)
+_ := u:p_r ("O1 on column x10", c1, u:o_1 c1)
+_ := u:p_r ("O1 on extreme x10, small", x1, u:o_1 x1)
+_ := u:p_r ("O1 on the undamaged model", m, u:o_1 m)
+_ := u:p_r ("a spike of 0.15", m, u:d_am (7, 0.15) fa:s_pike m)
+_ := u:p_r ("O1 at t 2, undamaged", m, (2, 2.0, 2.5) ed:r_epair m)
+_ := u:p_r ("O1 on prune 40%", p11, u:o_1 p11)

@@ -1,0 +1,18 @@
+#!/usr/bin/env xetal
+## The 50K model as committed (models/mix50k): it loads, and gives on
+## the test split exactly the accuracy its training recorded
+## (models/mix50k/rec/result.txt). Only test is checked: generating
+## every split of its task takes about a minute. Run with
+## "just run-lib Model mix50k".
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+m := mo:l_oad "../../../models/mix50k/mix50k.txt"
+r := []N_GET "../../../models/mix50k/rec/result.txt"
+recorded := n_umbers (t_ally "train diagnostic validation test ") d_rop r
+"loads" k:t_est (32 160 160 128 10) k:i_s mo:s_izes m
+"52,938 numbers" k:t_est 52938 k:i_s mo:p_arams m
+(X, y) := (ta:m_ix50k @) ta:s_plit 4
+got := y mo:a_ccuracy m mo:l_ogits X
+"test accuracy as recorded" k:t_est (4 s_elect recorded) k:i_s got
+got
