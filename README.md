@@ -68,7 +68,10 @@ How this fits with the repositories it builds on:
 program finds a damaged weight matrix with no data, repairs it (O1),
 keeps the repair only if it gains on held-out data, and returns an
 undamaged network unchanged. On the 50K model it repaired 8 of 13
-hidden faults to within a point and left the rest alone. What it found,
+hidden faults to within a point and left the rest alone. When several
+candidate repairs are tried, the one to test is chosen on one set of
+examples and tested on another, so that trying many does not let a
+useless one through. What it found,
 and what failed, is in [`docs/report.md`](docs/report.md); the
 specification is [`docs/paper.md`](docs/paper.md), the plan
 [`docs/plan.md`](docs/plan.md).

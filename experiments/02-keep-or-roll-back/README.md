@@ -17,7 +17,8 @@ or of choosing on it; those parts are ours.
 Does Stage 4 keep good edits and roll back harmful and do-nothing ones?
 How does that hold as the validation set shrinks? How optimistic is
 the validation gain of the best of several candidates chosen on that
-same set, measured against test? And can Stage 1, O1 and Stage 4 run
+same set, measured against test, and does choosing on a separate set
+remove it, at what cost? And can Stage 1, O1 and Stage 4 run
 as one program that reads no label, repairing a damaged model and
 returning an undamaged one identical?
 
@@ -38,19 +39,22 @@ returning an undamaged one identical?
   - Harmful: O1 on 40% pruning, O1 at t 2, a row x3, undoing a repair,
     a bit-10 flip.
 - **Cost:** `ve:v_erify` is 2 FPE per validation and retention
-  example, 1536 here. `ve:c_hoose` over three candidates adds 2048.
+  example, 1536 here. Choosing among three candidates adds 2048 on
+  validation (`ve:c_hoose`) or 1024 on the diagnostic split
+  (`ve:p_ick`).
 
 | Program | What |
 | ------- | ---- |
 | `02-keep-or-roll-back.xtl` | each edit through the gate at full validation: reason, gain, z, retention, kept at the other settings, test gain |
 | `shrink.xtl` | each edit, kept out of 20 random validation subsets of 512 to 16 examples, z_min 1.0 and 0.5 |
 | `optimism.xtl` | the best of K of 16 near-null candidates chosen on n validation examples: validation gain against test gain, kept, kept and losing on test |
-| `loop.xtl` | detect, O1 at t 6, 10, 14 chosen on validation, verify: one program, on damaged models and the undamaged one |
+| `select.xtl` | choosing on one set and gating on another, against choosing and gating on one: false keeps of near-null edits, and the power a real repair keeps |
+| `loop.xtl` | detect, O1 at t 6, 10, 14 chosen on the diagnostic split, verify on validation: one program, on damaged models and the undamaged one |
 
 ## Run
 
 ```bash
-just run-exp 02             # the experiment's programs (about 50 s)
+just run-exp 02             # the experiment's programs (about 90 s)
 just run-exp 02 loop        # one of them
 just record 02 loop-50k     # a 50K program, offline (about 10 min), into rec/
 just test-exp 02            # check its baselines
@@ -138,8 +142,54 @@ chosen on n validation examples, 20 trials:
 - **At 32 examples none passes:** z is too small, so the z check, not
   tau_gain, is what stops it there.
 
+**Selection apart from the gate** (`reg/select.out`): the same 16
+near-null candidates, and a budget of n validation examples spent
+four ways. *Joint* chooses and gates on all n (the paper's rule,
+`ve:c_hoose`). *Halves* chooses on n/2 and gates on the other n/2.
+*Diag* chooses on n/2 examples of the diagnostic split and gates on
+the n/2 that halves gates on. *Diag+* chooses as diag and gates on
+all n: n/2 more examples, from a split that exists anyway. Kept of 20
+trials, then how many of those lose on test:
+
+| n | K | Joint | Halves | Diag | Diag+ |
+| - | - | ----- | ------ | ---- | ----- |
+| 512 | 4 | 0, 0 | 1, 1 | 1, 0 | 0, 0 |
+| 512 | 16 | 0, 0 | 1, 1 | 2, 0 | 0, 0 |
+| 128 | 4 | 1, 1 | 1, 1 | 1, 1 | 1, 1 |
+| 128 | 16 | 7, 2 | 1, 1 | 1, 1 | 1, 1 |
+| 32 | 4 | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| 32 | 16 | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+
+The mean gain the gate sees for the best of 16 at 128 examples is
++1.13 chosen jointly and -0.23 to -0.47 chosen apart, against test
+gains within 0.13 of 0.
+
+And O1's real grid (t = 6, 10, 14) on four damaged models, kept of 20
+as joint / halves / diag / diag+:
+
+| Fault (test gain of t 6, 10, 14) | n = 512 | 128 | 32 |
+| -------------------------------- | ------- | --- | -- |
+| extreme x100 (+47.4, +43.1, +37.8) | 20/20/20/20 | 20/20/20/20 | 20/20/20/20 |
+| column x10 (+8.4, +4.7, +1.9) | 20/20/20/20 | 20/19/19/20 | 9/5/5/8 |
+| extreme x10 (+0.4, +0.5, +0.6) | 20/14/14/20 | 9/3/3/9 | 2/0/0/2 |
+| prune 40% (-4.0, -1.1, 0.0) | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 |
+
+- **Choosing apart removes the optimism.** The 7 false keeps in 20
+  fall to 1, the rate of a single near-null edit through the gate
+  (the K = 1 line of the table above).
+- **Halving validation costs power.** A half-point repair is kept 14
+  times in 20 instead of 20 at 512 examples and 3 instead of 9 at
+  128, whichever set the choice was made on.
+- **Choosing on the diagnostic split and gating on all of validation
+  (diag+) has both:** the false keeps of the separated rules and the
+  power of the joint one. It is the rule used from here on (G23).
+  With a three-value grid of real repairs the joint rule itself did
+  no harm here: the optimism needs many candidates of similar,
+  small gain.
+
 **The whole loop** (`reg/loop.out`): Stage 1, O1 at t 6, 10, 14
-chosen on validation, and Stage 4, as one program that reads no label:
+chosen on the diagnostic split, and Stage 4 on validation, as one
+program that reads no label:
 
 | Fault (scoring only) | What the program did | Test before | After |
 | -------------------- | -------------------- | ----------- | ----- |
@@ -147,7 +197,7 @@ chosen on validation, and Stage 4, as one program that reads no label:
 | extreme x100 (seed 2) | layer 3, t 6, kept | 0.446 | 0.920 |
 | extreme x10 (seed 1) | layer 2, t 6, kept | 0.942 | 0.946 |
 | bit-10 flip (seed 9) | layer 1, t 6, kept | 0.700 | 0.949 |
-| row x10 (seed 11) | layer 1, t 14, kept | 0.757 | 0.926 |
+| row x10 (seed 11) | layer 1, t 6, kept | 0.757 | 0.918 |
 | column x10 (seed 9) | layer 1, t 6, kept | 0.722 | 0.885 |
 | column x10 (seed 2) | not flagged | 0.877 | 0.877 |
 | prune 40% (seeds 1, 16) | flagged, rolled back (gain) | 0.840, 0.837 | unchanged |
@@ -158,10 +208,13 @@ chosen on validation, and Stage 4, as one program that reads no label:
 The undamaged model comes back identical (`m_atch`, the last line of
 the output). The 40% pruning that Stage 1 falsely flags (experiment 01)
 is caught: no O1 candidate gains, so the model is returned unchanged.
+Chosen on the 256 diagnostic examples, the row fault gets t 6 (0.918
+after); chosen on the 512 of validation, as before, it got t 14
+(0.926). Every keep and roll back is as it was.
 
 ## The 50K model (recorded)
 
-The four programs on models/mix50k (test accuracy 0.854), as recorded
+The five programs on models/mix50k (test accuracy 0.854), as recorded
 runs in `rec/` (`just record 02 loop-50k`; the logs name the pin and
 machine).
 
@@ -174,15 +227,15 @@ identical. This is Saga 1's done condition on the 50K model.
 | -------------------- | -------------------- | ----------- | ----- |
 | none | not flagged | 0.854 | 0.854, unchanged |
 | extreme x100 (seed 2) | layer 4, t 6, kept | 0.383 | 0.857 |
-| extreme x10 (seed 1) | layer 2, t 10, rolled back (gain) | 0.851 | 0.851 |
+| extreme x10 (seed 1) | layer 2, t 6, rolled back (gain) | 0.851 | 0.851 |
 | bit-10 flip (seed 9) | layer 2, t 6, kept | 0.503 | 0.856 |
 | extreme x100 (seed 13) | layer 1, t 6, kept | 0.636 | 0.855 |
-| bit-10 flip (seed 12) | layer 3, t 14, kept | 0.397 | 0.857 |
-| row x10 (seed 11) | layer 2, t 14, kept | 0.765 | 0.851 |
+| bit-10 flip (seed 12) | layer 3, t 6, kept | 0.397 | 0.855 |
+| row x10 (seed 11) | layer 2, t 6, kept | 0.765 | 0.847 |
 | column x10 (seeds 9, 2) | layers 2 and 4, t 6, kept | 0.806, 0.761 | 0.848, 0.847 |
 | prune 40% (seeds 1, 16), 65% (seed 9) | not flagged | 0.725, 0.766, 0.508 | unchanged |
 | spike 3 (seed 1) | not flagged | 0.508 | 0.508 |
-| extreme x10 + row x10 | layer 1, t 6, kept | 0.777 | 0.845 |
+| extreme x10 + row x10 | layer 1, t 14, kept | 0.777 | 0.849 |
 
 **Through the gate** (`rec/keep-or-roll-back-50k.log`): every repair
 worth 8 points or more is kept, and the small one (+0.78 on
@@ -218,14 +271,49 @@ nothing is lost), 12 times in 20 at 128 and 8 at 32, with 3 of each
 losing on test. Choosing and gating on one set is worse here than on
 the small model.
 
+**Selection apart from the gate** (`rec/select-50k.log`): kept of 20,
+then how many of those lose on test, for the same four rules:
+
+| n | K | Joint | Halves | Diag | Diag+ |
+| - | - | ----- | ------ | ---- | ----- |
+| 512 | 4 | 5, 0 | 5, 0 | 2, 1 | 0, 0 |
+| 512 | 16 | 20, 0 | 17, 0 | 1, 0 | 0, 0 |
+| 128 | 4 | 4, 1 | 1, 0 | 0, 0 | 1, 1 |
+| 128 | 16 | 12, 3 | 1, 0 | 0, 0 | 2, 2 |
+| 32 | 4 | 2, 1 | 0, 0 | 0, 0 | 1, 1 |
+| 32 | 16 | 8, 3 | 0, 0 | 0, 0 | 2, 2 |
+
+| Fault (test gain of t 6, 10, 14) | n = 512 | 128 | 32 |
+| -------------------------------- | ------- | --- | -- |
+| extreme x100 (+47.5, +46.6, +44.1) | 20/20/20/20 | 20/20/20/20 | 20/20/20/20 |
+| column x10 (+5.7, +3.6, +1.9) | 20/20/20/20 | 20/20/20/20 | 15/6/5/13 |
+| extreme x10 (+0.3, +0.3, +0.2) | 0/6/6/0 | 7/2/2/6 | 2/0/0/2 |
+| prune 40% (+0.2, 0.0, 0.0) | 0/0/0/0 | 1/1/0/0 | 1/0/0/1 |
+
+- **Choosing on the diagnostic split takes the false keeps from 12
+  in 20 to 0 to 2** at 128 examples and from 8 to 0 to 2 at 32.
+  Those that remain are single near-null edits passing a small gate
+  by chance, and they lose on test.
+- **Splitting validation does not help at 512 examples:** one
+  candidate gains 1.76 points on the whole validation split, in both
+  halves, and +0.2 on test. Halves keeps it 17 times in 20, as joint
+  does 20; chosen on the diagnostic split it is taken once (diag)
+  or never (diag+). Two halves of one split share whatever is
+  particular to that split.
+- **The power lost to a halved gate** shows on the 6-point column
+  repair at 32 examples: 15 and 13 kept on the whole budget, 6 and 5
+  on half. The 0.3-point repair is under tau_gain on all 512 and is
+  kept only by chance on subsets.
+
 ## What failed
 
 - The gate cannot keep a real 1-point repair on fewer than about 128
   validation examples, nor a 7-point one reliably on 32.
 - Choosing among candidates on the same validation set and then gating
   on it passed a do-nothing candidate 7 times in 20 at 128 examples.
-  The remedy is a separate set for the gate, or a correction for the
-  number of candidates. Neither is in the paper.
+  Choosing on a separate set (the diagnostic split) brings that to 1
+  in 20, the rate of one such edit alone; the paper does not ask for
+  it. Splitting validation instead costs a small repair its power.
 - Retention as tested here (the same distribution as validation) never
   decided anything, so G2's two readings are not yet told apart on
   real edits. They are told apart only in tests/basics. Experiment 04

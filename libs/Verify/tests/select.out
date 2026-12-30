@@ -1,0 +1,24 @@
+ok: part: the first n examples
+ok: part: and the rest
+ok: part: nothing lost
+ok: part: n = 0, an empty first part
+ok: part: n over the size, an empty second part (no padding)
+ok: pick: on the gate set, the model ve:c_hoose returns
+ok: pick: the same index
+ok: pick: the same reason
+ok: pick: the same numbers, FPE included
+ok: pick: the candidates differ on some examples, each way
+ok: pick: chosen where t = 6 does better: the first
+ok: pick: chosen where t = 14 does better: the second
+ok: pick: the gate's decision is Stage 4 on the one chosen
+ok: pick: FPE, the gate's and a pass of the original and each candidate over selection
+ok: empty selection: the first candidate
+ok: empty selection: gated as ever
+ok: one candidate: it is the one
+ok: one candidate: Stage 4 on it
+ok: empty gate set: rolled back as empty
+ok: empty gate set: the original returned
+ok: non-finite: never chosen over a finite candidate
+ok: non-finite: and the finite one is kept
+ok: every candidate non-finite: rolled back
+ok: every candidate non-finite: the original returned

@@ -2,7 +2,8 @@
 ## 02 Keep or roll back on the 50K model (models/mix50k), recorded: the whole loop as one program, reading no
 ## label: Stage 1 names the layer of largest S_anom; if over 4.0
 ## (Algorithm S2 step 1), O1 (t_r 2.5) at t = 6, 10 and 14 are the
-## candidates, the best on validation is chosen and Stage 4 (tau_gain
+## candidates, the best on the diagnostic split is chosen (selection
+## apart from the gate, ve:p_ick; G23) and Stage 4 (tau_gain
 ## 1.0, z_min 1.0, eps_ret 3.0 points; validation 512, retention the
 ## diagnostic split) keeps it or returns the model unchanged. Test
 ## accuracy before and after is a report, and the label is printed
@@ -21,7 +22,7 @@ u:r_epair := { d ->
   (k, a) := ed:l_ocate d
   a <= 4.0 ? (d, "not flagged")
   C := '{ t -> (k, t, 2.5) ed:r_epair d } m_ap 6.0 10.0 14.0
-  (q, (_, why, _), i) := ((1.0, 1.0, 3.0), val, ret) ve:c_hoose (d, C)
+  (q, (_, why, _), i) := ((1.0, 1.0, 3.0), ret, val, ret) ve:p_ick (d, C)
   (q, "layer " c_at (f_ormat k) c_at ", t " c_at (f_ormat i s_elect 6 10 14) c_at ", " c_at why)
 }
 ## Test accuracy, to three decimals.

@@ -34,7 +34,7 @@ program, seed and log committed.
 | Stage 1's static scores find the damaged matrix (top-1) | Table S21: every model from 50K to 12B; 50K: 4 matrices, 40 FPE | extreme weights, bit-10 flips, row and column outliers: named 6 of 6 (2K) and 8 of 8 (50K), 0 FPE; experiment 01 | conceptual |
 | O1 repairs a bit flip and a row outlier with no data | Table S4a, DINOv2: bit flip 6.72 to 72.67; row outlier 6.28 to 70.44 | bit-10 flips 0.309 to 0.855 damaged, 0.853 to 0.857 after (50K, t = 6; undamaged 0.854); rows 0.653 to 0.840, 0.715 to 0.854 | conceptual |
 | O1 abstains on 65% pruning | Table S4a: O1 abstains, O4 84.44 | never flagged on either model, and O1 skips the matrix (median 0, G5) | conceptual |
-| One program repairs a hidden fault (MLP-50K, 5 trials) | Table S24a: 100% success, 0.55 s | detect, O1 at t 6/10/14 chosen on validation, Stage 4: 8 of 13 damaged 50K models repaired to within 1 point (the other 5 not flagged, or rolled back), the undamaged one returned identical; experiment 02 | conceptual |
+| One program repairs a hidden fault (MLP-50K, 5 trials) | Table S24a: 100% success, 0.55 s | detect, O1 at t 6/10/14 chosen on the diagnostic split, Stage 4 on validation: 8 of 13 damaged 50K models repaired to within 1 point (the other 5 not flagged, or rolled back), the undamaged one returned identical; experiment 02 | conceptual |
 | O1 leaves a healthy model alone | the paper names the risk of heavy-tailed healthy weights | no weight changed at t 6, 10 or 14 on either model; the largest weight is 4.2 (2K) and 4.0 (50K) medians | conceptual |
 | Stage 4 returns the original when an edit does not help | Stage 4, Algorithm S2; Table S12 | at 512 validation examples every harmful or do-nothing edit is rolled back on both models | conceptual |
 | O1 is a projection onto a box | Table 4, Appendix A | the clip is the nearest matrix in the box and idempotent; O1 as a whole is not idempotent (libs/Edit) | numerical |
@@ -69,6 +69,21 @@ retention example (1,536 here), and choosing among three values of `t`
 adds 2,048. In wall time the 50K loop takes about 40 s a model,
 interpreted. That is not comparable to the paper's 0.55 s.
 
-## Sagas 2 to 6
+## Saga 2: operators (in progress)
+
+| Claim | The paper | Ours | Class |
+| ----- | --------- | ---- | ----- |
+| A grid may be chosen on `D_val` and gated on it | Stage 4 allows a finite grid on `D_val` | chosen on the diagnostic split and gated on validation instead: the best of 16 near-null edits at 128 examples is kept 1 time in 20 (2K) and 2 (50K), against 7 and 12 chosen and gated on one set; a real repair keeps its power, and the whole loop keeps and rolls back as before; experiment 02 | extension |
+
+- **Splitting validation in two is the weaker remedy.** It halves
+  the gate: a half-point repair on the small model is kept 14 times
+  in 20 instead of 20 at 512 examples. And on the 50K model one
+  near-null candidate gains 1.76 points on both halves of validation
+  (+0.2 on test), so halves keeps it 17 times in 20. Extension.
+- **Not removed:** a single near-null edit still passes a gate of 32
+  to 128 examples once or twice in 20, and those lose on test.
+  That is the gate on small sets (above), not the choice.
+
+## Sagas 3 to 6
 
 Not yet run (docs/plan.md).

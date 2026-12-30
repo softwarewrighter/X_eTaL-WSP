@@ -1,0 +1,120 @@
+#!/usr/bin/env xetal
+## 02 Keep or roll back, selection apart from the gate: the best of
+## several candidates chosen on one set and gated (Stage 4: tau_gain
+## 1.0, z_min 1.0, eps_ret 3.0 points) on another, against choosing
+## and gating on one set as the paper allows (ve:c_hoose, G23), at
+## equal examples. A budget of n validation examples (a random subset
+## of the 512), four rules:
+##   joint    chosen on all n, gated on the same n
+##   halves   chosen on n/2 of them, gated on the other n/2
+##   diag     chosen on n/2 examples of the diagnostic split, gated on
+##            the n/2 that halves gates on
+##   diag+    chosen as diag, gated on all n: not at equal examples
+##            (n/2 more), but the diagnostic split is there anyway
+## First 16 near-null edits of the undamaged model (a rank-1 spike of
+## 0.15, seeds 1 to 16), where a kept edit is a false keep; then O1's
+## grid t = 6, 10, 14 on four damaged models, where what matters is
+## the power a real repair loses to the halved gate. 20 trials a line.
+## Per-example gains are computed once; a trial is then a choice and a
+## decision. Test is read only to report. Run with
+## "just run-exp 02 select".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+(Xv, yv) := (ta:m_ix2k @) ta:s_plit 3
+(Xr, yr) := (ta:m_ix2k @) ta:s_plit 2
+(Xt, yt) := (ta:m_ix2k @) ta:s_plit 4
+## What the rules need of an original o and candidates C: per-example
+## gains on validation and on the diagnostic split (a row a candidate),
+## and each candidate's retention change and test gain (points).
+u:w_ork := { (o, C) ->
+  zv := o mo:l_ogits Xv
+  zr := o mo:l_ogits Xr
+  ar := yr mo:a_ccuracy zr
+  at := yt mo:a_ccuracy o mo:l_ogits Xt
+  Gv := m_ix '{ c -> (yv, zv) ve:g_ains (d_isclose c) mo:l_ogits Xv } m_ap C
+  Gd := m_ix '{ c -> (yr, zr) ve:g_ains (d_isclose c) mo:l_ogits Xr } m_ap C
+  R := '{ c -> 100.0 * (yr mo:a_ccuracy (d_isclose c) mo:l_ogits Xr) - ar } e_ach C
+  T := '{ c -> 100.0 * (yt mo:a_ccuracy (d_isclose c) mo:l_ogits Xt) - at } e_ach C
+  (Gv, Gd, R, T)
+}
+## The best of the candidates P by total gain over the examples I of
+## the gain matrix G (the first on a tie).
+u:b_est := { (G, I) P ->
+  v := '{ c -> '+ r_/ I s_elect c s_elect G } e_ach P
+  (f_irst g_rade 0.0 - v) s_elect P
+}
+## Stage 4 on candidate b over the validation examples I: its mean
+## gain there, its test gain, kept, kept and losing on test.
+u:g_ate := { (Gv, R, T) (I, b) ->
+  d := I s_elect b s_elect Gv
+  (k, _, _) := (1.0, 1.0, 3.0) ve:d_ecide (d, b s_elect R)
+  (('+ r_/ d) / f_loat t_ally I) c_at (b s_elect T) c_at (f_loat k) c_at f_loat k * (b s_elect T) < 0.0
+}
+## Trial j with n examples and candidates P: the four numbers of
+## u:g_ate for joint, halves, diag and diag+, sixteen in all.
+u:t_rial := { (Gv, Gd, R, T) (n, P, j) ->
+  h := f_loor n / 2
+  S := n t_ake g_rade 5 ta:u_niform (j * 1000) + r_ange 512
+  Q := h t_ake g_rade 5 ta:u_niform 700000 + (j * 1000) + r_ange 256
+  A := h t_ake S
+  B := h d_rop S
+  w := (Gv, R, T)
+  q := (Gd, Q) u:b_est P
+  (w u:g_ate (S, (Gv, S) u:b_est P)) c_at (w u:g_ate (B, (Gv, A) u:b_est P)) c_at (w u:g_ate (B, q)) c_at w u:g_ate (S, q)
+}
+## A number to two decimals.
+u:t_wo := { a -> f_ormat (f_loat f_loor 0.5 + 100.0 * a) / 100.0 }
+
+### Near-null candidates: every keep is a false keep
+W0 := u:w_ork (m, '{ s ->
+  (d, _) := (s, 0.15) fa:s_pike m
+  d
+} m_ap r_ange 16)
+## One rule's four sums over 20 trials as text: mean gate gain, mean
+## test gain, kept, kept and losing on test.
+u:f_our := { s -> (8 t_ake u:t_wo (1 s_elect s) / 20.0) c_at (8 t_ake u:t_wo (2 s_elect s) / 20.0) c_at (5 t_ake f_ormat f_loor 3 s_elect s) c_at 6 t_ake f_ormat f_loor 4 s_elect s }
+## One line: n, K, then the four rules.
+u:l_ine := { (n, K) ->
+  s := '+ r_/ m_ix '{ j -> W0 u:t_rial (n, K t_ake g_rade 5 ta:u_niform 500000 + (j * 100) + r_ange 16, j) } m_ap r_ange 20
+  (5 t_ake f_ormat n) c_at (4 t_ake f_ormat K) c_at (u:f_our 4 t_ake s) c_at (u:f_our 4 t_ake 4 d_rop s) c_at (u:f_our 4 t_ake 8 d_rop s) c_at u:f_our 12 d_rop s
+}
+# For each rule: the mean gain on its gate set of the one chosen, its
+# mean test gain, kept of 20, and kept and losing on test.
+# n    K   joint                      halves                     diag                       diag+
+_ := '{ n -> '{ K -> p_rint! u:l_ine (n, K) } m_ap 4 16 } m_ap 512 128 32
+
+### O1's grid on damaged models: the power left to a real repair
+## The damaged model of a fault.
+u:d_am := { x ->
+  (d, _) := x
+  d
+}
+## O1 at t = 6, 10, 14 (t_r 2.5) on the layer S_anom names.
+u:g_rid := { d ->
+  (k, _) := ed:l_ocate d
+  '{ t -> (k, t, 2.5) ed:r_epair d } m_ap 6.0 10.0 14.0
+}
+## One line: the fault, the three candidates' test gains, then kept of
+## 20 by joint/halves/diag/diag+ at each n.
+u:f_ault := { (name, d) ->
+  W := u:w_ork (d, u:g_rid d)
+  (_, _, _, T) := W
+  o_ne := { n ->
+    s := '+ r_/ m_ix '{ j -> W u:t_rial (n, 1 2 3, j) } m_ap r_ange 20
+    13 t_ake (f_ormat f_loor 3 s_elect s) c_at "/" c_at (f_ormat f_loor 7 s_elect s) c_at "/" c_at (f_ormat f_loor 11 s_elect s) c_at "/" c_at f_ormat f_loor 15 s_elect s
+  }
+  (26 t_ake name) c_at (22 t_ake f_ormat (f_loat f_loor 0.5 + 10.0 * T) / 10.0) c_at e_nlist '{ n -> o_ne n } m_ap 512 128 32
+}
+## Print one line.
+u:p_r := { x -> p_rint! u:f_ault x }
+# Kept of 20 by joint/halves/diag/diag+; the test gains (points) of t = 6,
+# 10 and 14 beside the fault.
+# fault                     test gain, t 6 10 14  n=512        128          32
+_ := u:p_r ("extreme x100 (seed 2)", u:d_am (2, 100.0) fa:e_xtreme m)
+_ := u:p_r ("column x10 (seed 1)", u:d_am (1, 10.0) fa:c_olumn m)
+_ := u:p_r ("extreme x10 (seed 1)", u:d_am (1, 10.0) fa:e_xtreme m)
+_ := u:p_r ("prune 40% (seed 11)", u:d_am (11, 0.4) fa:p_rune m)

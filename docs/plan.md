@@ -187,7 +187,7 @@ pruning, the spike, the unflagged columns) to O4.
 
 | # | Step | Delivers |
 | - | ---- | -------- |
-| 1 | select | Stage 4 with selection apart: `ve:c_hoose` on one set, the gate on another (the diagnostic split, or validation split in two); experiment 02 extended: the optimism with and without, at equal examples |
+| 1 | select | Stage 4 with selection apart: `ve:c_hoose` on one set, the gate on another (the diagnostic split, or validation split in two); experiment 02 extended: the optimism with and without, at equal examples (done: `ve:p_ick`, `ve:p_art`; the rule is to choose on the diagnostic split and gate on all of validation, G23: false keeps of the best of 16 near-null edits at 128 examples fall from 7 and 12 in 20 to 1 and 2; splitting validation halves the gate's power and on the 50K model keeps a gain particular to validation) |
 | 2 | o4 | ridge in primal and dual, equal to each other and to a joint fit; bias unpenalized; experiment 03: a pruned readout, a new class, and the faults O1 leaves (pruning, spikes, unflagged columns) on both models |
 | 3 | o4-protected | soft retention and foils (Eq. 3, 4), the hard nullspace (Eq. 10), unprotected ridge as the control; experiment 04 |
 | 4 | continual | recursive O4: Proposition 3 (any order, same answer) checked; against head fine-tuning and class means; experiment 05 |
@@ -265,6 +265,8 @@ reasoning-from-scratch.
 - **The gate can be fooled by its own data**: choosing among candidates
   on validation inflates the gain measured there (W7). Measured in
   experiment 02: the best of 16 near-null edits shows +1.1 points at
-  128 examples and passes the gate 7 times in 20 (G23).
+  128 examples and passes the gate 7 times in 20 (G23). Since Saga 2
+  step select a grid is chosen on the diagnostic split and gated on
+  validation.
 - **Algorithm S2 and the faults share a vocabulary**, as the paper says
   of its own benchmark; hence the unseen faults of Saga 3.

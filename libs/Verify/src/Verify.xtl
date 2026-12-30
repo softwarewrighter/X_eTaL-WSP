@@ -120,3 +120,57 @@ l:c_hoose := { (s, (Xv, yv), r) (o, cs) ->
   F := (6 s_elect v) + (1.0 + f_loat t_ally cs) * f_loat t_ally yv
   (m, (k, w, (5 t_ake v) c_at F), i)
 }
+
+### Selection apart from the gate
+
+## `n ve:p_art (X, y)`: a set in two, in order: its first n examples
+## and the rest (all of them and none when n is over its size), for
+## choosing on one part and gating on the other.
+## >> "ve:" u_se< "Verify"
+## >> ((_, a), (_, b)) := 2 ve:p_art (3 1 r_eshape 1.0 2.0 3.0, 1 2 1)
+## >> b
+## 1
+l:p_art := { n (X, y) ->
+  j := n m_in t_ally y
+  ((j t_ake X, j t_ake y), (j d_rop X, j d_rop y))
+}
+
+## The total gain (points) of candidate c over logits zo on (Xs, ys);
+## a candidate with a non-finite logit scores below any other.
+h:s_core := { (Xs, ys, zo) c ->
+  z := (d_isclose c) mo:l_ogits Xs
+  n_ot h:f_inite z ? 0.0 - 1e300
+  '+ r_/ (ys, zo) l:g_ains z
+}
+
+## The index of the best of cs over o on (Xs, ys): the first on a tie,
+## and the first when the set is empty.
+h:b_est := { (Xs, ys) (o, cs) -> 0 = t_ally ys ? 1
+  zo := o mo:l_ogits Xs
+  g := '{ c -> (Xs, ys, zo) h:s_core c } e_ach cs
+  f_irst g_rade 0.0 - g
+}
+
+## `(setting, sel, val, ret) ve:p_ick (o, cs)`: selection apart from
+## the gate: the candidate of cs (a vector of boxed models) with the
+## largest mean gain on the selection set sel (the first, on a tie or
+## when sel is empty; a candidate non-finite there is never chosen
+## over a finite one), then Stage 4 on it with the validation set val
+## and the retention set ret: (model, decision, index). With sel
+## disjoint from val the gate's gain is not inflated by the choice
+## (docs/paper.md G23); with sel equal to val this is ve:c_hoose. The
+## FPE adds a pass of the original and of every candidate over sel.
+## >> "ve:" u_se< "Verify"
+## >> "mo:" u_se< "Model"
+## >> m := 1 mo:i_nit 2 3 2
+## >> X := 2 2 r_eshape 1.0 0.0 0.0 1.0
+## >> (_, (_, why, _), i) := ((1.0, 1.0, 3.0), (X, 1 2), (X, 2 1), (X, 1 2)) ve:p_ick (m, (e_nclose m) c_at e_nclose m)
+## >> why
+## gain
+l:p_ick := { (s, (Xs, ys), val, r) (o, cs) ->
+  i := (Xs, ys) h:b_est (o, cs)
+  (m, D) := (s, val, r) l:v_erify (o, d_isclose i s_elect cs)
+  (k, w, v) := D
+  F := (6 s_elect v) + (1.0 + f_loat t_ally cs) * f_loat t_ally ys
+  (m, (k, w, (5 t_ake v) c_at F), i)
+}

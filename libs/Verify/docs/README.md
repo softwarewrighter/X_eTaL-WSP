@@ -43,12 +43,46 @@ infinity or NaN on either set), `too few` (one example: no SE),
 | `(tau, zmin, eps) ve:d_ecide (d, r)` | `(Float, Float, Float) -> (Float, Float) -> (Int, Char, Float)` | the decision on gains d and retention change r: (keep, reason, numbers) |
 | `(s, (Xv, yv), (Xr, yr)) ve:v_erify (o, e)` | `... -> (Box Float, Box Float) -> (Box Float, (Int, Char, Float))` | Stage 4 on the original o and the edited e: (e if kept else o, decision) |
 | `(s, val, ret) ve:c_hoose (o, cs)` | `... -> (Box Float, Box (Box Float)) -> (Box Float, (Int, Char, Float), Int)` | the best of a vector of candidates by mean gain on validation (first on a tie), then Stage 4 on it: (model, decision, index) |
+| `(s, sel, val, ret) ve:p_ick (o, cs)` | `... -> (Box Float, Box (Box Float)) -> (Box Float, (Int, Char, Float), Int)` | selection apart from the gate: the best of the candidates by mean gain on the selection set sel (first on a tie), then Stage 4 on it with val and ret: (model, decision, index) |
+| `n ve:p_art (X, y)` | `Int -> (a, b) -> ((a, b), (a, b))` | a set in two, in order: its first n examples and the rest |
 
 A decision's numbers are: mean gain, SE, z, retention change, n, FPE.
 `ve:v_erify` costs one forward pass of each model over each set (2 per
 validation and retention example). `ve:c_hoose` adds a pass of the
-original and of every candidate over validation. An empty retention
+original and of every candidate over validation, `ve:p_ick` over the
+selection set instead. An empty retention
 set means no retention check.
+
+## Choosing among candidates
+
+An operator with a grid (O1's `t`, later lambda, alpha, a rank) gives
+several candidates. The paper allows choosing among them on the
+validation set and gating the winner on the same set: `ve:c_hoose`.
+The winner's gain there is then the largest of several noisy gains,
+so it is inflated, and near-null edits pass the gate (docs/paper.md
+G23, experiment 02). `ve:p_ick` chooses on a selection set and gates
+on another; with the two disjoint, the gate's gain is an honest
+estimate for the one chosen.
+
+**The rule used here:** choose on the diagnostic split and gate on
+the whole validation split, `(s, diag, val, diag) ve:p_ick (o, cs)`.
+Where no second set exists, split validation,
+`(sel, gate) := n ve:p_art val`, at the price of a gate on fewer
+examples. `ve:c_hoose` stays as the paper's rule, for comparison.
+The diagnostic split is then both the selection and the retention
+set, so the retention change of the one chosen is itself a little
+optimistic (G22).
+
+Edge cases (tests/select):
+
+- **The selection set equal to the gate set:** exactly `ve:c_hoose`,
+  model, decision, index and FPE.
+- **An empty selection set:** the first candidate, gated as ever.
+- **One candidate:** Stage 4 on it.
+- **An empty gate set:** rolled back as `empty`.
+- **A candidate non-finite on the selection set** is never chosen
+  over a finite one; with every candidate non-finite the first is
+  taken and the gate rolls it back as `non-finite`.
 
 ## Edge cases (tests/basics)
 

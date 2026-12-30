@@ -1,0 +1,85 @@
+#!/usr/bin/env xetal
+## Verify: selection apart from the gate (ve:p_ick, ve:p_art): a
+## candidate chosen on one set and gated on another, and its edge
+## cases: the selection set equal to the gate set (ve:c_hoose), an
+## empty selection set, one candidate, a non-finite candidate, every
+## candidate non-finite. Run with "just run-lib Verify select".
+"ve:" u_se< "Verify"
+"ed:" u_se< "Edit"
+"fa:" u_se< "Faults"
+"mo:" u_se< "Model"
+"ta:" u_se< "Tasks"
+"k:" u_se< "Check"
+## A decision's parts.
+u:w_hy := { (_, r, _) -> r }
+u:n_ums := { (_, _, v) -> v }
+s := (1.0, 1.0, 3.0)
+m := mo:l_oad "../../../models/mix2k/mix2k.txt"
+val := (ta:m_ix2k @) ta:s_plit 3
+ret := (ta:m_ix2k @) ta:s_plit 2
+(Xv, yv) := val
+
+### part: a set in two
+((Xa, ya), (Xb, yb)) := 200 ve:p_art val
+"part: the first n examples" k:t_est k:t_rue (Xa m_atch 200 t_ake Xv) & ya m_atch 200 t_ake yv
+"part: and the rest" k:t_est k:t_rue (Xb m_atch 200 d_rop Xv) & yb m_atch 200 d_rop yv
+"part: nothing lost" k:t_est 512 k:i_s (t_ally ya) + t_ally yb
+((_, y0), (_, y1)) := 0 ve:p_art val
+"part: n = 0, an empty first part" k:t_est (0 512) k:i_s (t_ally y0) c_at t_ally y1
+((_, y2), (_, y3)) := 9999 ve:p_art val
+"part: n over the size, an empty second part (no padding)" k:t_est (512 0) k:i_s (t_ally y2) c_at t_ally y3
+
+### pick: a column fault, O1 at t = 6 and at t = 14 as the candidates
+(dm, _) := (9, 10.0) fa:c_olumn m
+(k, _) := ed:l_ocate dm
+e6 := (k, 6.0, 2.5) ed:r_epair dm
+e14 := (k, 14.0, 2.5) ed:r_epair dm
+C := (e_nclose e6) c_at e_nclose e14
+
+## The selection set equal to the gate set is ve:c_hoose.
+(mc, Dc, ic) := (s, val, ret) ve:c_hoose (dm, C)
+(mp, Dp, ip) := (s, val, val, ret) ve:p_ick (dm, C)
+"pick: on the gate set, the model ve:c_hoose returns" k:t_est k:t_rue mp m_atch mc
+"pick: the same index" k:t_est ic k:i_s ip
+"pick: the same reason" k:t_est (u:w_hy Dc) k:i_s u:w_hy Dp
+"pick: the same numbers, FPE included" k:t_est k:t_rue (u:n_ums Dc) m_atch u:n_ums Dp
+
+## The choice follows the selection set, not the gate set: selection
+## sets made of the examples where one candidate does better.
+zo := dm mo:l_ogits Xv
+g6 := (yv, zo) ve:g_ains e6 mo:l_ogits Xv
+g14 := (yv, zo) ve:g_ains e14 mo:l_ogits Xv
+A := w_here g6 > g14
+B := w_here g14 > g6
+"pick: the candidates differ on some examples, each way" k:t_est k:t_rue (0 < t_ally A) & 0 < t_ally B
+(_, _, iA) := (s, (A s_elect Xv, A s_elect yv), val, ret) ve:p_ick (dm, C)
+(_, _, iB) := (s, (B s_elect Xv, B s_elect yv), val, ret) ve:p_ick (dm, C)
+"pick: chosen where t = 6 does better: the first" k:t_est 1 k:i_s iA
+"pick: chosen where t = 14 does better: the second" k:t_est 2 k:i_s iB
+
+## Apart: chosen on the diagnostic split, gated on validation.
+(mq, Dq, iq) := (s, ret, val, ret) ve:p_ick (dm, C)
+(mv, Dv) := (s, val, ret) ve:v_erify (dm, d_isclose iq s_elect C)
+"pick: the gate's decision is Stage 4 on the one chosen" k:t_est k:t_rue (mq m_atch mv) & (5 t_ake u:n_ums Dq) m_atch 5 t_ake u:n_ums Dv
+"pick: FPE, the gate's and a pass of the original and each candidate over selection" k:t_est ((2.0 * 512.0 + 256.0) + 3.0 * 256.0) k:i_s 6 s_elect u:n_ums Dq
+
+### edge cases
+(m0, D0, i0) := (s, (0 t_ake Xv, 0 t_ake yv), val, ret) ve:p_ick (dm, C)
+(mf, Df) := (s, val, ret) ve:v_erify (dm, e6)
+"empty selection: the first candidate" k:t_est 1 k:i_s i0
+"empty selection: gated as ever" k:t_est k:t_rue (m0 m_atch mf) & (u:n_ums D0) m_atch u:n_ums Df
+(m1, D1, i1) := (s, ret, val, ret) ve:p_ick (dm, 1 d_rop C)
+(mw, Dw) := (s, val, ret) ve:v_erify (dm, e14)
+"one candidate: it is the one" k:t_est 1 k:i_s i1
+"one candidate: Stage 4 on it" k:t_est k:t_rue (m1 m_atch mw) & (u:w_hy D1) m_atch u:w_hy Dw
+(mg, Dg, _) := (s, ret, (0 t_ake Xv, 0 t_ake yv), ret) ve:p_ick (dm, C)
+"empty gate set: rolled back as empty" k:t_est "empty" k:i_s u:w_hy Dg
+"empty gate set: the original returned" k:t_est k:t_rue mg m_atch dm
+## Every weight and bias of the last layer 1e308: the logits overflow.
+bad := (3, 33 4 r_eshape 1e308) mo:w_ith dm
+(mn, Dn, in) := (s, ret, val, ret) ve:p_ick (dm, (e_nclose bad) c_at e_nclose e6)
+"non-finite: never chosen over a finite candidate" k:t_est 2 k:i_s in
+"non-finite: and the finite one is kept" k:t_est "kept" k:i_s u:w_hy Dn
+(ma, Da, _) := (s, ret, val, ret) ve:p_ick (dm, (e_nclose bad) c_at e_nclose bad)
+"every candidate non-finite: rolled back" k:t_est "non-finite" k:i_s u:w_hy Da
+"every candidate non-finite: the original returned" k:t_est k:t_rue ma m_atch dm

@@ -1,6 +1,6 @@
 number = 1
 slug = "select"
-status = "pending"
+status = "in-progress"
 description = "Saga 2 step 1: select (docs/plan.md, Saga 2; docs/paper.md Stage 4, G1, G2, G..."
 role = "production"
 context_files = []

@@ -13,7 +13,7 @@ all pass; otherwise return the original model unchanged.
 | [`src/`](src/) | the library, `Verify.xtl` |
 | [`docs/`](docs/README.md) | the reference: the rule, its units, every function, the edge cases |
 | [`demos/`](demos/) | `gate.xtl`: a repair kept, its undoing and a do-nothing edit rolled back |
-| [`tests/`](tests/) | reg-rs baselines: the decision and its edge cases (`basics`), types, demos |
+| [`tests/`](tests/) | reg-rs baselines: the decision and its edge cases (`basics`), selection apart from the gate (`select`), types, demos |
 
 ```bash
 just demo-lib Verify     # run its demos
