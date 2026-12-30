@@ -1,0 +1,4 @@
+Saga 2 step 7: o2 (docs/paper.md, Stage 3, O2; Proposition 1).
+- Test-first: W_new = (I - alpha U U^T) W with the optional bias alignment, and the one-row Protected FisherGate form; alpha and rank chosen by the rule of step select.
+- Experiment 07: a planted backdoor (libs/Faults gains it, seeded and labeled) removed from unlabeled pairs; Proposition 1 bound against the measured clean-accuracy loss as the backdoor and clean features are made to overlap; the undamaged model as the control.
+Done when the backdoor is removed on both models through the gate, and the bound is plotted against measurement (a table) from no overlap to full overlap.

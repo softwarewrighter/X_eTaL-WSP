@@ -1,0 +1,4 @@
+Saga 2 step 3: o4-protected (docs/paper.md, Eq. 3, 4, 10).
+- Test-first: O4 with soft retention and foils (Eq. 3, 4) and with the hard nullspace constraint (Eq. 10); unprotected ridge is the control. Properties: the hard form leaves the protected inputs outputs unchanged to rounding; soft retention tends to it as its weight grows.
+- Experiment 04: an adaptation that damages old behavior unprotected, and what each protection costs in gain and saves in retention, on both models; here eps_ret (G2) should at last decide something, so run both readings.
+Done when retention is measured to decide a Stage 4 outcome at least once, and the two readings of eps_ret are told apart or shown not to differ.

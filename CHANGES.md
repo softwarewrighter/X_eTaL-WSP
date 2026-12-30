@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 `design` a decision recorded, `plan` saga planning and reordering,
 `chore` agentrail bookkeeping (step complete, saga archive).
 
+## 2026-12-29
+
+- 17:24 `plan` Saga 2 (operators) started: the agentrail saga created from docs/plan.md with its eight steps (select, o4, o4-protected, continual, o3, subspace, o2, merge), marked active in the plan. The gate passes on Linux (beast48) at the unchanged pin; the pin stays at X_eTaL-ML d9a7829, since nothing newer there is needed and no ask is open.
+
 ## 2026-12-15
 
 - 19:28 `feat` The 50K model and Saga 1's close (step 7): models/mix50k (32-160-160-128-10, 52,938 numbers in four matrices, the size of the paper's smallest; ta:m_ix50k, 32 inputs, 10 classes, 40 clusters), trained offline in 95 minutes by minibatch Adam (gradient check 9.1e-7; test 0.854, linear 0.529), weights committed with program and log, and libs/Model tests/mix50k checking them. Recorded runs: scripts/record.sh (just record) runs an experiment's rec/ program offline into a log naming the pin and machine, with a summary an awk script makes from it; scripts/check-records.sh in the gate checks every record is complete and every summary follows from its log. Experiments 01 and 02 recorded on the 50K model: extreme weights and bit-10 flips found and repaired to within 0.1 point; the undamaged model unchanged at every t; spikes still out of reach; harmful edits pass the gate at z_min 1.0 on small sets, and best-of-16 choosing passes 12 in 20 at 128 examples. One program, reading no label, repaired 8 of 13 hidden faults in the 50K model and returned the undamaged one identical: Saga 1's done condition. docs/report.md started; Saga 2 confirmed with a new first step (select: choose and gate on separate sets) and experiment 03 taking the faults O1 leaves. scripts/toolchain.sh relinks bin/xetal atomically, so programs started together do not race.

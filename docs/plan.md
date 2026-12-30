@@ -175,7 +175,7 @@ Done when a hidden fault in the 50K network is found, repaired and
 verified by one program that reads no label saying what was done, and
 the undamaged network comes back unchanged.
 
-### Saga 2 -- operators  [NEXT]
+### Saga 2 -- operators  [ACTIVE]
 
 Confirmed at Saga 1's close (docs/report.md), with two changes from
 what it found: a first step separating the set an operator's grid is

@@ -1,0 +1,10 @@
+number = 4
+slug = "continual"
+status = "pending"
+description = """
+Saga 2 step 4: continual (docs/paper.md, Proposition 3).
+- Test-first: recurs..."""
+role = "production"
+context_files = []
+created_at = "2026-12-29T17:21:57"
+commits = []

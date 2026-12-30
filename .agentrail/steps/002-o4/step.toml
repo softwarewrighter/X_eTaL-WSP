@@ -1,0 +1,10 @@
+number = 2
+slug = "o4"
+status = "pending"
+description = """
+Saga 2 step 2: o4 (docs/paper.md, Stage 3, Eq. 2; plan W4, W5).
+- libs/Edit (..."""
+role = "production"
+context_files = []
+created_at = "2026-12-29T17:21:57"
+commits = []

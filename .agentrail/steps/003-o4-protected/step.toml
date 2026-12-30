@@ -1,0 +1,10 @@
+number = 3
+slug = "o4-protected"
+status = "pending"
+description = """
+Saga 2 step 3: o4-protected (docs/paper.md, Eq. 3, 4, 10).
+- Test-first: O4 w..."""
+role = "production"
+context_files = []
+created_at = "2026-12-29T17:21:57"
+commits = []
